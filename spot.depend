@@ -71,3 +71,24 @@
 	<GL/glu.h>
 	<stdlib.h>
 
+1721602404 source:c:\users\daniel\documents\github\forest-opengl\src\spot.cpp
+	<GL/glut.h>
+	<stdlib.h>
+	<ctype.h>
+	<math.h>
+	<stdio.h>
+
+1632060799 c:\users\daniel\documents\github\include\gl\glut.h
+	"freeglut_std.h"
+
+1632060797 c:\users\daniel\documents\github\include\gl\freeglut_std.h
+	<windows.h>
+	<EGL/egl.h>
+	<GLES/gl.h>
+	<GLES2/gl2.h>
+	<OpenGL/gl.h>
+	<OpenGL/glu.h>
+	<GL/gl.h>
+	<GL/glu.h>
+	<stdlib.h>
+
