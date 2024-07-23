@@ -1,34 +1,37 @@
 #include <GL/glut.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <cstdlib>
 #include <math.h>
+
+#include "Tree.h"
+#include "Terreain.h"
 
 // Remover
 #include <stdio.h>
 
-#define SCREEN_X 500
-#define SCREEN_Y 500
+#define SCREEN_X 1000
+#define SCREEN_Y 1000
 
-#define TERRAIN_SIZE 100
-#define MAX_HEIGHT 5.0f
+#define NUMBER_TREES 300
 
-#define PI 3.1415926535897932
+Tree* trees[NUMBER_TREES];
+Terrain *terrain;
 
 GLfloat mat_specular[] = {1, 1, 1, 1};
 GLfloat mat_diffuse[] = {0.8, 0.5, 0.3, 1};
 GLfloat mat_shininess[] = {50};
 
-GLfloat light_0_position[] = {0, 10, 0, 1}; // Em cima da origem
+GLfloat light_0_position[] = {0, 40, 0, 1}; // Em cima da origem
 GLfloat light_0_direction[] = {0, -1, 0};  // Para a origem
 
 GLfloat light_0_diffuse[] = {1, 1, 1, 1};
 GLfloat light_0_specular[] = {1, 1, 1, 1};
-GLfloat light_0_ambient[] = {0.2, 0.2, 0.2, 1};
+GLfloat light_0_ambient[] = {0.3, 0.3, 0.3, 1};
 GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 
 float rx = 0, rz = 0;
 
-GLfloat heightmap[TERRAIN_SIZE][TERRAIN_SIZE];
 
 // Camera
 float zoom = 3.0f;
@@ -36,24 +39,27 @@ float camerax = 0.0f;
 float cameray = 0.0f;
 float cameraz = 30.0f;
 
-void createTerrain()
-{
-    // Gerar alturas do terreno usando uma função de ruído simples (exemplo: função senoidal)
-    for (int x = 0; x < TERRAIN_SIZE; x++)
-    {
-        for (int z = 0; z < TERRAIN_SIZE; z++)
-        {
-            //heightmap[x][z] = MAX_HEIGHT * sin(x * 0.06) * cos(z * 0.06);
-            heightmap[x][z] = 0;
-        }
+
+void creatreTrees() {
+    for(int i=0; i<NUMBER_TREES; i++) {
+        int max = TERRAIN_SIZE/2;
+        int min = -max;
+        float x = rand()%(max-min+1)+min;
+        float y = 0;
+        float z = rand()%(max-min+1)+min;
+        float size = rand()%(7-3+1)+3;
+        int toptree = rand()%2;
+        trees[i] = new Tree({x,y,z}, size, toptree);
     }
 }
 
 void init()
 {
-    float abertura = 45.0;
+    terrain = new Terrain();
+    creatreTrees();
+    float abertura = 90.0;
     float znear = 1;
-    float zfar = 50;
+    float zfar = TERRAIN_SIZE;
     float aspect = 1;
 
     glMatrixMode(GL_PROJECTION);
@@ -69,7 +75,7 @@ void init()
     glEnable(GL_DEPTH_TEST);
 
     // Habilitar iluminação
-  /* glEnable(GL_LIGHTING);
+   glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
 
     // Definir propriedades da luz
@@ -91,49 +97,10 @@ void init()
 
     // Definir propriedades do material
     glMaterialfv(GL_FRONT, GL_SPECULAR, mat_specular);
-    glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);*/
+    glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);
 }
 
 
-
-void renderTree(float x, float y, float z, float size) {
- // Renderizar cilindro
-    float radius = 0.5, halfLength = 2;
-    int slices = 20;
-    glPushMatrix();
-    glTranslatef(x, y, z);
-    float height = size;
-    glColor3f(0.8,0.48,0.3);
-         glBegin(GL_QUAD_STRIP);
-    for (int i = 0; i <= slices; ++i) {
-        float theta = 2.0f * PI * float(i) / float(slices); // Angulo
-        float x = radius * cosf(theta); // Coordenada x
-        float z = radius * sinf(theta); // Coordenada z
-
-        // Topo do cilindro
-        glVertex3f(x, height, z);
-        // Base do cilindro
-        glVertex3f(x, 0.0f, z);
-    }
-    glEnd();
-    glPopMatrix();
-
-    // Renderizar esfera
-    glPushMatrix();
-        glColor3f(0,1,0);
-        glTranslatef(x, size, z); // Posicionar esfera acima do cilindro
-        glutSolidSphere(2, 20, 20);
-    glPopMatrix();
-}
-
-
-
-void renderTrees(int number) {
-   for(int i=0; i<number; i++) {
-      renderTree(i*3, 0,sin(i)*3, i+2);
-   }
-
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////
 void display(void)
@@ -142,7 +109,7 @@ void display(void)
 
     glLoadIdentity();
     gluLookAt(camerax, cameray, cameraz,  // De onde a câmera está posicionada
-              0, 0, 0,                   // Para onde a câmera está olhando
+              rx, 0, rz,                   // Para onde a câmera está olhando
               0, 1, 0);                  // Vetor Up
 
     // A luz sofre transformação apenas do lookat
@@ -150,37 +117,15 @@ void display(void)
     glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, light_0_direction);
 
     // Transformação dos modelos
-    glRotatef((GLfloat)rx, 0.0f, 1.0f, 0.0f);
-    glRotatef((GLfloat)rz, 1.0f, 0.0f, 0.0f);
+   // glRotatef((GLfloat)rx, 0.0f, 1.0f, 0.0f);
+    //glRotatef((GLfloat)rz, 1.0f, 0.0f, 0.0f);
 
-    printf("rx: %f, rz: %f\n", rx, rz);
+    terrain->render();
 
-    glPushMatrix();
-        // Escalar e centralizar o terreno
-        glScalef(1, 1, 1);
-        glTranslatef(-TERRAIN_SIZE / 2, 0, -TERRAIN_SIZE / 2);
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-        // Renderizar terreno
-        glNormal3f(0, 1, 0);
-        for (int x = 0; x < TERRAIN_SIZE - 1; x++)
-        {
-            for (int z = 0; z < TERRAIN_SIZE - 1; z++)
-            {
-                glBegin(GL_QUADS);
-                glVertex3f(x, heightmap[x][z], z);
-                glVertex3f(x, heightmap[x][z + 1], z + 1);
-                glVertex3f(x + 1, heightmap[x + 1][z + 1], z + 1);
-                glVertex3f(x + 1, heightmap[x + 1][z], z);
-                glEnd();
-            }
-        }
-    glPopMatrix();
-
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-   renderTree(0, 0, 0, 5);
-    renderTree(3, 0, 0, 6);
-    renderTree(5, 0, 1, 4);
+   //renderTree(0, 0, 0, 5);
+   for(int i=0; i<NUMBER_TREES; i++) {
+    trees[i]->render();
+   }
     glutSwapBuffers();
 }
 
@@ -194,7 +139,6 @@ void applyZoom(float value)
 void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);
-    printf("\nkey: %d", key);
     switch (key)
     {
     case 27:
@@ -202,11 +146,11 @@ void keyboard(unsigned char key, int x, int y)
         break;
 
     case 'i': // i
-        applyZoom(-0.1);
+        applyZoom(-0.2);
         break;
 
     case 'o': // o
-        applyZoom(0.1);
+        applyZoom(0.2);
         break;
 
     case 'a': // a
