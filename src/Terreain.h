@@ -14,7 +14,7 @@ public:
     Terrain() {
         for (int x = 0; x < TERRAIN_SIZE; x++){
             for (int z = 0; z < TERRAIN_SIZE; z++){
-                heightmap[x][z] = 3 * sin(x * 0.09) * cos(z * 0.09);
+                heightmap[x][z] = 3 * sin(x * 0.1) * cos(z * 0.1);
                 //heightmap[x][z] = 0;
             }
         }
