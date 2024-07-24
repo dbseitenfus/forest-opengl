@@ -89,10 +89,10 @@ public:
         if(type == 0) {
             glColor3f(0,0.55,0);
             renderTetraedro();
-            glTranslatef(0, size/6, 0);
+            glTranslatef(0, 0.4, 0);
             glColor3f(0,0.5,0);
             renderTetraedro();
-            glTranslatef(0, size/6, 0);
+            glTranslatef(0, 0.4, 0);
             glColor3f(0,0.45,0);
             renderTetraedro();
         }else if(type == 1) {
