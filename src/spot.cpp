@@ -34,12 +34,13 @@ GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 
 float rx = 0, rz = 0;
 
-
 // Camera
 float zoom = 3.0f;
 float camerax = 0.0f;
 float cameray = 10.0f;
 float cameraz = 30.0f;
+
+int render_mode = GL_FILL;
 
 
 void creatreTrees() {
@@ -74,7 +75,7 @@ void init()
     glClearColor(0, 0, 0, 1);
 
     // Mudar o modo de renderização para preenchimento
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glPolygonMode(GL_FRONT_AND_BACK, render_mode);
     glEnable(GL_DEPTH_TEST);
 
     // Habilitar iluminação
@@ -182,6 +183,12 @@ void keyboard(unsigned char key, int x, int y)
 
     case 'z': // z
         camerax += 0.1;
+        if(render_mode == GL_FILL) {
+            render_mode = GL_LINE;
+        }else{
+            render_mode = GL_FILL;
+        }
+        glPolygonMode(GL_FRONT_AND_BACK, render_mode);
         break;
     }
 }

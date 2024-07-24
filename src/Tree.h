@@ -25,7 +25,6 @@ public:
         float radius = 0.5, halfLength = 2;
         int slices = 20;
         glPushMatrix();
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         glTranslatef(position.x, position.y, position.z);
         float height = size;
         glColor3f(0.8,0.48,0.3);

@@ -46,13 +46,12 @@ public:
     void renderTetraedro() {
         //glPushMatrix();
         //glScalef(2, 2, 2);
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         glBegin(GL_TRIANGLES);
 
         float normal[3];
 
                 calculateNormal(1, 0, -1 / sqrt(2), -1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), normal);
-                glNormal3fv(normal);
+                //glNormal3fv(normal);
 
          // Base do tetraedro no plano XY
         glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
@@ -60,21 +59,21 @@ public:
         glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
 
         calculateNormal(1, 0, -1 / sqrt(2), -1, 0, -1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
+        //glNormal3fv(normal);
         // Face lateral 1
         glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
         glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
         glVertex3f(0, sqrt(2), 0);        // Vértice D
 
         calculateNormal(1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
+       // glNormal3fv(normal);
         // Face lateral 2
         glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
         glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
         glVertex3f(0, sqrt(2), 0);        // Vértice D
 
         calculateNormal(-1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
+        //glNormal3fv(normal);
         // Face lateral 3
         glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
         glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
