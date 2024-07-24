@@ -14,7 +14,7 @@ public:
     Terrain() {
         for (int x = 0; x < TERRAIN_SIZE; x++){
             for (int z = 0; z < TERRAIN_SIZE; z++){
-                heightmap[x][z] = 3 * sin(x * 0.06) * cos(z * 0.06);
+                heightmap[x][z] = 3 * sin(x * 0.09) * cos(z * 0.09);
                 //heightmap[x][z] = 0;
             }
         }
@@ -51,7 +51,6 @@ public:
         glPushMatrix();
         glColor3f(0.196, 0.8, 0.196);
         glTranslatef(-TERRAIN_SIZE / 2, 0, -TERRAIN_SIZE / 2); //centraliza com base na origem
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         for (int x = 0; x < TERRAIN_SIZE - 1; x++) {
             for (int z = 0; z < TERRAIN_SIZE - 1; z++) {
                 glBegin(GL_QUADS);
