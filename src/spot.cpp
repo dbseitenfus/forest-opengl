@@ -6,6 +6,7 @@
 
 #include "Tree.h"
 #include "Terreain.h"
+#include "Camera.h"
 
 // Remover
 #include <stdio.h>
@@ -17,6 +18,7 @@
 
 Tree* trees[NUMBER_TREES];
 Terrain *terrain;
+Camera *camera;
 
 GLfloat mat_specular[] = {1, 1, 1, 1};
 GLfloat mat_diffuse[] = {0.8, 0.5, 0.3, 1};
@@ -36,7 +38,7 @@ float rx = 0, rz = 0;
 // Camera
 float zoom = 3.0f;
 float camerax = 0.0f;
-float cameray = 0.0f;
+float cameray = 10.0f;
 float cameraz = 30.0f;
 
 
@@ -57,6 +59,7 @@ void init()
 {
     terrain = new Terrain();
     creatreTrees();
+    camera = new Camera({0,20,0}, {0,1,1});
     float abertura = 90.0;
     float znear = 1;
     float zfar = TERRAIN_SIZE;
@@ -100,7 +103,11 @@ void init()
     glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);
 }
 
-
+void renderTrees() {
+    for(int i=0; i<NUMBER_TREES; i++) {
+        trees[i]->render();
+    }
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////
 void display(void)
@@ -108,9 +115,8 @@ void display(void)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glLoadIdentity();
-    gluLookAt(camerax, cameray, cameraz,  // De onde a câmera está posicionada
-              rx, 0, rz,                   // Para onde a câmera está olhando
-              0, 1, 0);                  // Vetor Up
+    camera->lookAt();
+    camera->move();
 
     // A luz sofre transformação apenas do lookat
     glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
@@ -121,11 +127,8 @@ void display(void)
     //glRotatef((GLfloat)rz, 1.0f, 0.0f, 0.0f);
 
     terrain->render();
-
-   //renderTree(0, 0, 0, 5);
-   for(int i=0; i<NUMBER_TREES; i++) {
-    trees[i]->render();
-   }
+    cameraz -= 0.1;
+    renderTrees();
     glutSwapBuffers();
 }
 
