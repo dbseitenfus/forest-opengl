@@ -60,7 +60,7 @@ void init()
 {
     terrain = new Terrain();
     creatreTrees();
-    camera = new Camera({0,20,0}, {0,1,1});
+    camera = new Camera({0,20,0}, {1,0,0});
     float abertura = 90.0;
     float znear = 1;
     float zfar = TERRAIN_SIZE;
@@ -149,41 +149,33 @@ void keyboard(unsigned char key, int x, int y)
         exit(0);
         break;
 
-    case 'i': // i
-        applyZoom(-0.2);
+    case 'z':
+        camera->rotateZ(1);
         break;
 
-    case 'o': // o
-        applyZoom(0.2);
+    case 'x':
+        camera->rotateZ(-1);
         break;
 
-    case 'a': // a
-        camerax -= 0.1;
+
+    case 'w': // i
+        camera->rotateX(-1);
         break;
 
-    case 'd': // d
-        camerax += 0.1;
+    case 's': // i
+        camera->rotateX(1);
         break;
 
-    case 'w': // w
-        cameray += 0.1;
+    case 'd': // i
+        camera->rotateY(-1);
         break;
 
-    case 's': // s
-        cameray -= 0.1;
+     case 'a': // i
+        camera->rotateY(1);
         break;
 
-    case 'x': // x
-        cameraz += 0.1;
-        break;
-
-    case 'y': // y
-        cameray += 0.1;
-        break;
-
-    case 'z': // z
-        camerax += 0.1;
-        if(render_mode == GL_FILL) {
+    case 'p':
+         if(render_mode == GL_FILL) {
             render_mode = GL_LINE;
         }else{
             render_mode = GL_FILL;
