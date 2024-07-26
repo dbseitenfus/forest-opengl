@@ -3,17 +3,20 @@
 
 #include "Vector3.h"
 #include <GL/glut.h>
-
+#include <cmath>
+#include "Tetrahedron.h"
 
 class Treetop {
-
 public:
-
     int type;
     float size;
+    Tetrahedron *tetrahedron;
 
-    Treetop(int _type, float _size) : type(_type), size(_size)  {
+    Treetop(int _type, float _size) : type(_type), size(_size) {
+        if(type == 0) {
 
+            tetrahedron = new Tetrahedron({0,0,0});
+        }
     }
 
     void calculateNormal(float x1, float y1, float z1,
@@ -44,8 +47,6 @@ public:
     }
 
     void renderTetraedro() {
-        //glPushMatrix();
-        //glScalef(2, 2, 2);
         glBegin(GL_TRIANGLES);
 
         float normal[3];
@@ -53,7 +54,7 @@ public:
         calculateNormal(1, 0, -1 / sqrt(2), -1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), normal);
         glNormal3fv(normal);
 
-         // Base do tetraedro no plano XY
+        // Base do tetraedro no plano XY
         glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
         glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
         glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
@@ -80,7 +81,6 @@ public:
         glVertex3f(0, sqrt(2), 0);        // Vértice D
 
         glEnd();
-       // glPopMatrix();
     }
 
     void normalizeVertex(float* v) {
@@ -141,33 +141,27 @@ public:
 
         glBegin(GL_TRIANGLES);
         for (int i = 0; i < 20; i++) {
-            subdivide(vdata[tindices[i][0]], vdata[tindices[i][1]], vdata[tindices[i][2]], recursionLevel);
+            // Invert the order of vertices to correct the normal direction
+            subdivide(vdata[tindices[i][2]], vdata[tindices[i][1]], vdata[tindices[i][0]], recursionLevel);
         }
         glEnd();
     }
 
-
-
     void render() {
         glScalef(size, size, size);
         if(type == 0) {
-            glColor3f(0,0.55,0);
-            renderTetraedro();
+            glColor3f(0,0.44,0);
+            tetrahedron->render();
             glTranslatef(0, 0.4, 0);
-            glColor3f(0,0.5,0);
-            renderTetraedro();
+            glColor3f(0,0.44,0);
+            tetrahedron->render();
             glTranslatef(0, 0.4, 0);
-            glColor3f(0,0.45,0);
-            renderTetraedro();
-        }else if(type == 1) {
-            //glutSolidSphere(0.7, 20, 20);
-            //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+            glColor3f(0,0.44,0);
+            tetrahedron->render();
+        } else if(type == 1) {
             renderIcosaedroRefinado();
-            //glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         }
-
     }
-
 };
 
 #endif // TREETOP_H_INCLUDED
