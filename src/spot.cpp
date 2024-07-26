@@ -14,7 +14,7 @@
 #define SCREEN_X 1000
 #define SCREEN_Y 1000
 
-#define NUMBER_TREES 300
+#define NUMBER_TREES 120
 
 Tree* trees[NUMBER_TREES];
 Terrain *terrain;
@@ -29,16 +29,10 @@ GLfloat light_0_direction[] = {0, -1, 0};  // Para a origem
 
 GLfloat light_0_diffuse[] = {1, 1, 1, 1};
 GLfloat light_0_specular[] = {1, 1, 1, 1};
-GLfloat light_0_ambient[] = {0.3, 0.3, 0.3, 1};
+GLfloat light_0_ambient[] = {0.2, 0.2, 0.2, 1};
 GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 
 float rx = 0, rz = 0;
-
-// Camera
-float zoom = 3.0f;
-float camerax = 0.0f;
-float cameray = 10.0f;
-float cameraz = 30.0f;
 
 int render_mode = GL_FILL;
 
@@ -48,16 +42,15 @@ void creatreTrees() {
         int max = TERRAIN_SIZE/2;
         int min = -max;
         float x = rand()%(max-min+1)+min;
-        float y = 0;
         float z = rand()%(max-min+1)+min;
+        float y = 0;
         float size = rand()%(7-3+1)+3;
         int toptree = rand()%2;
         trees[i] = new Tree({x,y,z}, size, toptree);
     }
 }
 
-void init()
-{
+void init() {
     terrain = new Terrain();
     creatreTrees();
     camera = new Camera({0,20,0}, {1,0,0});
@@ -110,41 +103,25 @@ void renderTrees() {
     }
 }
 
-////////////////////////////////////////////////////////////////////////////////////////
-void display(void)
-{
+void display(void) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glLoadIdentity();
+
     camera->lookAt();
     camera->move();
 
-    // A luz sofre transformação apenas do lookat
-    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
-    glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, light_0_direction);
-
-    // Transformação dos modelos
-   // glRotatef((GLfloat)rx, 0.0f, 1.0f, 0.0f);
-    //glRotatef((GLfloat)rz, 1.0f, 0.0f, 0.0f);
-
     terrain->render();
-    cameraz -= 0.1;
+
     renderTrees();
     glutSwapBuffers();
-}
-
-void applyZoom(float value)
-{
-    zoom += value;
-    cameraz = zoom;
 }
 
 // Faz a leitura da entrada do usuário
 void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);
-    switch (key)
-    {
+    switch (key) {
     case 27:
         exit(0);
         break;
@@ -157,20 +134,19 @@ void keyboard(unsigned char key, int x, int y)
         camera->rotateZ(-1);
         break;
 
-
-    case 'w': // i
+    case 'w':
         camera->rotateX(-1);
         break;
 
-    case 's': // i
+    case 's':
         camera->rotateX(1);
         break;
 
-    case 'd': // i
+    case 'd':
         camera->rotateY(-1);
         break;
 
-     case 'a': // i
+     case 'a':
         camera->rotateY(1);
         break;
 
@@ -185,15 +161,13 @@ void keyboard(unsigned char key, int x, int y)
     }
 }
 
-void MotionFunc(int x, int y)
-{
+void MotionFunc(int x, int y) {
     rx = x;
     rz = y;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
     glutInit(&argc, argv);
 
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);

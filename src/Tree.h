@@ -18,8 +18,6 @@ public:
         treetop = new Treetop(treetop_type, size);
     }
 
-
-
     void render() {
         // Renderizar cilindro
         float radius = 0.5, halfLength = 2;
