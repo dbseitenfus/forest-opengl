@@ -14,7 +14,7 @@ public:
     float sensibility;
 
     Camera(Vector3 _position, Vector3 _dir) : position(_position), dir(_dir) {
-        speed = 0.2;
+        speed = 0.3;
         sensibility = 0.1;
     }
 
@@ -29,9 +29,7 @@ public:
         position = position + dir * speed;
     }
 
-
-
-    float angle = 0.03;
+    float angle = 0.02;
 
     void rotateY(int direction) {
         float a = angle * direction;
