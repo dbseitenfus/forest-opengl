@@ -43,6 +43,7 @@
 		</Linker>
 		<Unit filename="src/Camera.h" />
 		<Unit filename="src/Terreain.h" />
+		<Unit filename="src/Tetrahedron.h" />
 		<Unit filename="src/Tree.h" />
 		<Unit filename="src/Treetop.h" />
 		<Unit filename="src/Vector3.h" />
