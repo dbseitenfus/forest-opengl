@@ -1,3 +1,10 @@
+/**
+Extras:
+    - Exibir normais
+    - Parar a câmera
+*/
+
+
 #include <GL/glut.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -36,6 +43,8 @@ float rx = 0, rz = 0;
 
 int render_mode = GL_FILL;
 
+bool camera_movemente_enabled = true;
+
 
 void creatreTrees() {
     for(int i=0; i<NUMBER_TREES; i++) {
@@ -44,7 +53,7 @@ void creatreTrees() {
         float x = rand()%(max-min+1)+min;
         float z = rand()%(max-min+1)+min;
         float y = 0;
-        float size = rand()%(7-3+1)+3;
+        float size = rand()%(14-4+1)+4;
         int toptree = rand()%2;
         trees[i] = new Tree({x,y,z}, size, toptree);
     }
@@ -74,6 +83,7 @@ void init() {
     // Habilitar iluminação
    glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
+    //glEnable(GL_NORMALIZE);
 
     // Definir propriedades da luz
     glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
@@ -109,7 +119,9 @@ void display(void) {
     glLoadIdentity();
 
     camera->lookAt();
-    camera->move();
+    if(camera_movemente_enabled) {
+        camera->move();
+    }
 
     terrain->render();
 
@@ -121,10 +133,17 @@ void display(void) {
 void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);
+
+    printf("\nkey: %d", key);
     switch (key) {
     case 27:
         exit(0);
         break;
+
+    case 32:
+        camera_movemente_enabled = !camera_movemente_enabled;
+        break;
+
 
     case 'z':
         camera->rotateZ(1);
