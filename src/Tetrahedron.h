@@ -3,20 +3,21 @@
 
 #include "Vector3.h"
 #include <math.h>
+#include <vector>
+
+using namespace std;
 
 class Tetrahedron {
 public:
     Vector3 position;
-
     Vector3 vertexA;
     Vector3 vertexB;
     Vector3 vertexC;
     Vector3 vertexD;
 
-    int edges[12][3];
-    Vector3 vertices[4];
-
-    Vector3 normais[4];
+    vector<Vector3> vertices;
+    vector<vector<int>> faces;
+    vector<Vector3> normais;
 
     Tetrahedron(Vector3 _position) : position(_position) {
         vertexA = {1, 0, -1 / sqrt(2)};
@@ -24,71 +25,88 @@ public:
         vertexC = {0, 0, 1 / sqrt(2)};
         vertexD = {0, sqrt(2), 0};
 
-        vertices[0] = vertexA;
-        vertices[1] = vertexB;
-        vertices[2] = vertexC;
-        vertices[3] = vertexD;
+        vertices.push_back(vertexA);
+        vertices.push_back(vertexB);
+        vertices.push_back(vertexC);
+        vertices.push_back(vertexD);
 
-        //Face 0 = Virada para baixo, deitada sob o eixo Z
-        edges[0][0] = 1; //A
-        edges[0][1] = 0; //B
-        edges[0][2] = 2; //C
+        faces.push_back({0, 1, 2}); // Face 0 = Virada para baixo, deitada sob o eixo Z
+        faces.push_back({0, 1, 3}); // Face 1 = Do lado esquerdo, para cima
+        faces.push_back({2, 0, 3}); // Face 2 = Do lado direito, para cima
+        faces.push_back({1, 2, 3}); // Face 3 = De frente, para cima
 
-        //Face 1 = Do lado esquerdo, para cima
-        edges[1][0] = 0; //A
-        edges[1][1] = 1; //B
-        edges[1][2] = 3; //D
+        subdivide(2);
 
-        //Face 2 = Do lado direito, para cima
-        edges[2][0] = 2; //A
-        edges[2][1] = 0; //C
-        edges[2][2] = 3; //D
-
-        //Face 3 = De frente, para cima
-        edges[3][0] = 1; //B
-        edges[3][1] = 2; //C
-        edges[3][2] = 3; //D
-
-        //Calcula as normais para que não seja necessário calcular a cada render
-        calculateAllNormals();
     }
 
     void calculateAllNormals() {
-         for(int i=0; i<4; i++) {
-            Vector3 normal = calculateNormal(vertices[edges[i][0]], vertices[edges[i][1]], vertices[edges[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
+        normais.clear();
+         for(int i=0; i<faces.size(); i++) {
+            Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
             glNormal3f(normal.x, normal.y, normal.z);
-            normais[i] = normal;
+            //printf("\n normal (%d): x: %f, y: %f, z: %f", i, normal.x, normal.y, normal.z);
+            normais.push_back(normal);
         }
     }
 
      Vector3 calculateNormal(Vector3 v1, Vector3 v2, Vector3 v3) { // Vertex 1, 2 e 3
         Vector3 vector1, vector2;
-
-        vector1.x = v2.x - v1.x;
-        vector1.y = v2.y - v1.y;
-        vector1.z = v2.z - v1.z;
-
-        vector2.x = v3.x - v1.x;
-        vector2.y = v3.y - v1.y;
-        vector2.z = v3.z - v1.z;
+        vector1 = v2 - v1;
+        vector2 = v3 - v1;
 
         Vector3 normal;
-
-        normal.x = vector1.y * vector2.z - vector1.z * vector2.y;
-        normal.y = vector1.z * vector2.x - vector1.x * vector2.z;
-        normal.z = vector1.x * vector2.y - vector1.y * vector2.x;
+        normal.x = (vector1.y * vector2.z) - (vector1.z * vector2.y);
+        normal.y = (vector1.z * vector2.x) - (vector1.x * vector2.z);
+        normal.z = (vector1.x * vector2.y) - (vector1.y * vector2.x);
 
         return normal.normalize();
     }
 
+    void subdivide(int depth) {
+        if (depth == 0) {
+            return;
+        }
+
+        std::vector<vector<int>> newEdges;
+        std::vector<Vector3> newVertices = vertices;
+
+        for (int i = 0; i < faces.size(); i++) {
+            Vector3 v1 = vertices[faces[i][0]];
+            Vector3 v2 = vertices[faces[i][1]];
+            Vector3 v3 = vertices[faces[i][2]];
+
+            Vector3 m1 = (v1 + v2) * 0.5;
+            Vector3 m2 = (v2 + v3) * 0.5;
+            Vector3 m3 = (v3 + v1) * 0.5;
+
+            int i1 = newVertices.size();
+            newVertices.push_back(m1);
+            int i2 = newVertices.size();
+            newVertices.push_back(m2);
+            int i3 = newVertices.size();
+            newVertices.push_back(m3);
+
+            newEdges.push_back({faces[i][0], i1, i3}); //TODO: Verificar essa ordem
+            newEdges.push_back({i1, faces[i][1], i2});
+            newEdges.push_back({i2, faces[i][2], i3});
+            newEdges.push_back({i1, i2, i3});
+        }
+
+        faces = newEdges;
+        vertices = newVertices;
+        calculateAllNormals();
+
+        subdivide(depth - 1);
+    }
+
     void renderNormalVectors() {
-        for(int i=0; i<4; i++) {
+        for(int i=0; i<faces.size(); i++) {
             Vector3 normal = normais[i];
             glBegin(GL_LINES);
                glColor3f(1,0,0);
-                Vector3 midpoint = (vertices[edges[i][0]] + vertices[edges[i][1]] + vertices[edges[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
+                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
-                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
+                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y*0.5, midpoint.z + normal.z);
             glEnd();
         }
     }
@@ -98,9 +116,9 @@ public:
         glTranslatef(position.x, position.y, position.z);
         glBegin(GL_TRIANGLES);
 
-        for(int i=0; i<4; i++) {
+        for(int i=0; i<faces.size(); i++) {
             for(int j=0; j<3; j++) {
-                Vector3 vertex = vertices[edges[i][j]]; //Obtém o vértice com base na matriz de arestas
+                Vector3 vertex = vertices[faces[i][j]]; //Obtém o vértice com base na matriz de arestas
                 glVertex3f(vertex.x, vertex.y, vertex.z);
             }
             Vector3 normal = normais[i];
@@ -108,7 +126,7 @@ public:
         }
         glEnd();
 
-        //renderNormalVectors();
+        renderNormalVectors();
         glPopMatrix();
     }
 
