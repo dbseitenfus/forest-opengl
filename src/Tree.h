@@ -20,7 +20,7 @@ public:
 
     void render() {
         // Renderizar cilindro
-        float radius = 0.5, halfLength = 2;
+        float radius = 0.9, halfLength = 2;
         int slices = 20;
         glPushMatrix();
         glTranslatef(position.x, position.y, position.z);
