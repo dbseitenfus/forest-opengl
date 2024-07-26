@@ -16,6 +16,7 @@ public:
     int edges[12][3];
     Vector3 vertices[4];
 
+    Vector3 normais[4];
 
     Tetrahedron(Vector3 _position) : position(_position) {
         vertexA = {1, 0, -1 / sqrt(2)};
@@ -48,8 +49,49 @@ public:
         edges[3][1] = 2; //C
         edges[3][2] = 3; //D
 
+        //Calcula as normais para que não seja necessário calcular a cada render
+        calculateAllNormals();
     }
 
+    void calculateAllNormals() {
+         for(int i=0; i<4; i++) {
+            Vector3 normal = calculateNormal(vertices[edges[i][0]], vertices[edges[i][1]], vertices[edges[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
+            glNormal3f(normal.x, normal.y, normal.z);
+            normais[i] = normal;
+        }
+    }
+
+     Vector3 calculateNormal(Vector3 v1, Vector3 v2, Vector3 v3) { // Vertex 1, 2 e 3
+        Vector3 vector1, vector2;
+
+        vector1.x = v2.x - v1.x;
+        vector1.y = v2.y - v1.y;
+        vector1.z = v2.z - v1.z;
+
+        vector2.x = v3.x - v1.x;
+        vector2.y = v3.y - v1.y;
+        vector2.z = v3.z - v1.z;
+
+        Vector3 normal;
+
+        normal.x = vector1.y * vector2.z - vector1.z * vector2.y;
+        normal.y = vector1.z * vector2.x - vector1.x * vector2.z;
+        normal.z = vector1.x * vector2.y - vector1.y * vector2.x;
+
+        return normal.normalize();
+    }
+
+    void renderNormalVectors() {
+        for(int i=0; i<4; i++) {
+            Vector3 normal = normais[i];
+            glBegin(GL_LINES);
+               glColor3f(1,0,0);
+                Vector3 midpoint = (vertices[edges[i][0]] + vertices[edges[i][1]] + vertices[edges[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
+                glVertex3f(midpoint.x, midpoint.y, midpoint.z);
+                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
+            glEnd();
+        }
+    }
 
     void render() {
         glPushMatrix();
@@ -58,12 +100,15 @@ public:
 
         for(int i=0; i<4; i++) {
             for(int j=0; j<3; j++) {
-                Vector3 vertex = vertices[edges[i][j]]; //Obtï¿½m o vï¿½rtice com base na matriz de arestas
+                Vector3 vertex = vertices[edges[i][j]]; //Obtém o vértice com base na matriz de arestas
                 glVertex3f(vertex.x, vertex.y, vertex.z);
             }
+            Vector3 normal = normais[i];
+            glNormal3f(normal.x, normal.y, normal.z);
         }
         glEnd();
 
+        //renderNormalVectors();
         glPopMatrix();
     }
 
