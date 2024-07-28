@@ -1,7 +1,7 @@
 #ifndef TERREAIN_H_INCLUDED
 #define TERREAIN_H_INCLUDED
 
-#define TERRAIN_SIZE 300
+#define TERRAIN_SIZE 200
 
 class Terrain {
 
