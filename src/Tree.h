@@ -5,23 +5,62 @@
 #include <GL/glut.h>
 #include <stdio.h>
 #include "Treetop.h"
+#include "Object3d.h"
+#include "Icosahedron.h"
 
 #define PI 3.1415926535897932
 
-class Tree {
+class Tree : public Object3d {
 public:
-    Vector3 position;
     float size;
     Treetop *treetop;
+    Tetrahedron *tetrahedron;
+    Icosahedron *icosahedron;
 
-    Tree(Vector3 _position, float _size, int treetop_type) : position(_position), size(_size)  {
+    Tree(Vector3 _position, float _size, int treetop_type) : Object3d(_position), size(_size)  {
         treetop = new Treetop(treetop_type, size);
+        if(treetop_type == 0) {
+            tetrahedron = new Tetrahedron({0,0,0});
+        }else {
+            icosahedron = new Icosahedron({0,0,0});
+        }
+    }
+
+    void reshape() {
+        if(treetop->type == 0) {
+            tetrahedron->setLod(lodLevel);
+            tetrahedron->reshape();
+        }else{
+            icosahedron->setLod(lodLevel);
+            icosahedron->reshape();
+        }
+    }
+
+    void renderTetrahedron() {
+        glTranslatef(position.x, size, position.z); // Posicionar esfera acima do cilindro
+        glScalef(size, size, size);
+        glColor3f(0,0.44,0);
+        tetrahedron->render();
+        glTranslatef(0, 0.4, 0);
+        glColor3f(0,0.44,0);
+        tetrahedron->render();
+        glTranslatef(0, 0.4, 0);
+        glColor3f(0,0.44,0);
+        tetrahedron->render();
     }
 
     void render() {
         // Renderizar cilindro
         float radius = 0.9, halfLength = 2;
-        int slices = 20;
+
+        int slices = 0;
+        if(lodLevel == LOW) {
+            slices = 5;
+        }else if(lodLevel == MEDIUM) {
+            slices = 20;
+        }else {
+            slices = 50;
+        }
         glPushMatrix();
         glTranslatef(position.x, position.y, position.z);
         float height = size;
@@ -46,13 +85,17 @@ public:
         glPushMatrix();
             glColor3f(0,1,0);
             if(treetop->type == 0) {
-               glTranslatef(position.x, size, position.z); // Posicionar esfera acima do cilindro
+               renderTetrahedron();
             }else if(treetop->type == 1) {
                 glTranslatef(position.x, size+1, position.z);
+                glScalef(size-4, size-4, size-4);
+                icosahedron->render();
             }
-            treetop->render();
+           // treetop->render();
         glPopMatrix();
     }
+
+
 
 };
 
