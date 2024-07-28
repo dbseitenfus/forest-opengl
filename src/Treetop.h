@@ -46,43 +46,6 @@ public:
         }
     }
 
-    void renderTetraedro() {
-        glBegin(GL_TRIANGLES);
-
-        float normal[3];
-
-        calculateNormal(1, 0, -1 / sqrt(2), -1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), normal);
-        glNormal3fv(normal);
-
-        // Base do tetraedro no plano XY
-        glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
-        glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
-        glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
-
-        calculateNormal(1, 0, -1 / sqrt(2), -1, 0, -1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
-        // Face lateral 1
-        glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
-        glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
-        glVertex3f(0, sqrt(2), 0);        // Vértice D
-
-        calculateNormal(1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
-        // Face lateral 2
-        glVertex3f(1, 0, -1 / sqrt(2));   // Vértice A
-        glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
-        glVertex3f(0, sqrt(2), 0);        // Vértice D
-
-        calculateNormal(-1, 0, -1 / sqrt(2), 0, 0, 1 / sqrt(2), 0, sqrt(2), 0, normal);
-        glNormal3fv(normal);
-        // Face lateral 3
-        glVertex3f(-1, 0, -1 / sqrt(2));  // Vértice B
-        glVertex3f(0, 0, 1 / sqrt(2));    // Vértice C
-        glVertex3f(0, sqrt(2), 0);        // Vértice D
-
-        glEnd();
-    }
-
     void normalizeVertex(float* v) {
         float length = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
         v[0] /= length;
