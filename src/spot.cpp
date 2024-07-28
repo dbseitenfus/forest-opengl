@@ -11,10 +11,12 @@ Extras:
 #include <ctype.h>
 #include <cstdlib>
 #include <math.h>
+#include <vector>
 
 #include "Tree.h"
 #include "Terreain.h"
 #include "Camera.h"
+#include "ObjectsManager.h"
 
 // Remover
 #include <stdio.h>
@@ -22,11 +24,15 @@ Extras:
 #define SCREEN_X 1000
 #define SCREEN_Y 1000
 
-#define NUMBER_TREES 60
+#define NUMBER_TREES 50
+
+
 
 Tree* trees[NUMBER_TREES];
 Terrain *terrain;
 Camera *camera;
+
+ObjectsManager *objectsManager;
 
 GLfloat mat_specular[] = {1, 1, 1, 1};
 GLfloat mat_diffuse[] = {0.8, 0.5, 0.3, 1};
@@ -46,8 +52,9 @@ int render_mode = GL_FILL;
 
 bool camera_movemente_enabled = true;
 
-
 float rotation_angle = 0; // Ângulo de rotação da luz
+
+
 
 void renderLightSource() {
     glPushMatrix();
@@ -88,13 +95,15 @@ void creatreTrees() {
         float x = rand()%(max-min+1)+min;
         float z = rand()%(max-min+1)+min;
         float y = 0;
-        float size = rand()%(14-4+1)+4;
+        float size = rand()%(12-8+1)+8;
         int toptree = rand()%2;
-        trees[i] = new Tree({x,y,z}, size, toptree);
+
+        objectsManager->addObject(new Tree({x,y,z}, size, toptree));
     }
 }
 
 void init() {
+    objectsManager = new ObjectsManager();
     terrain = new Terrain();
     creatreTrees();
     camera = new Camera({0,20,0}, {1,0,0});
@@ -142,11 +151,7 @@ void init() {
     glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);
 }
 
-void renderTrees() {
-    for(int i=0; i<NUMBER_TREES; i++) {
-        trees[i]->render();
-    }
-}
+
 
 void display(void) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -164,7 +169,7 @@ void display(void) {
 
     terrain->render();
 
-    renderTrees();
+    objectsManager->render(camera->position);
     glutSwapBuffers();
 }
 
