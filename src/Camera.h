@@ -37,7 +37,6 @@ public:
         float z = - dir.x * sin(a) + dir.z * cos(a);
         dir.x = x;
         dir.z = z;
-       // down();
     }
 
     void rotateX(int direction) {
@@ -46,7 +45,6 @@ public:
         float z = dir.y * sin(a) + dir.z * cos(a);
         dir.y = y;
         dir.z = z;
-        //left();
     }
 
     void rotateZ(int direction) {
@@ -58,7 +56,6 @@ public:
     }
 
     void left() {
-     //   matriz();
         dir.z -= sensibility;
         normalizeDir();
     }
