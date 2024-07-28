@@ -2,14 +2,14 @@
 #define TETRAHEDRON_H_INCLUDED
 
 #include "Vector3.h"
+#include "Object3d.h"
 #include <math.h>
 #include <vector>
 
 using namespace std;
 
-class Tetrahedron {
+class Tetrahedron : public Object3d {
 public:
-    Vector3 position;
     Vector3 vertexA;
     Vector3 vertexB;
     Vector3 vertexC;
@@ -20,12 +20,18 @@ public:
     vector<Vector3> normais;
     vector<vector<float>> colors;
 
-    Tetrahedron(Vector3 _position) : position(_position) {
+    Tetrahedron(Vector3 _position) : Object3d(_position) {
         vertexA = {1, 0, -1 / sqrt(2)};
         vertexB = {-1, 0, -1 / sqrt(2)};
         vertexC = {0, 0, 1 / sqrt(2)};
         vertexD = {0, sqrt(2), 0};
 
+        reshape();
+    }
+
+    void reshape() {
+        vertices.clear();
+        faces.clear();
         vertices.push_back(vertexA);
         vertices.push_back(vertexB);
         vertices.push_back(vertexC);
@@ -36,10 +42,24 @@ public:
         faces.push_back({2, 0, 3}); // Face 2 = Do lado direito, para cima
         faces.push_back({1, 2, 3}); // Face 3 = De frente, para cima
 
-        subdivide(4);
+
+        subdivide(getLevelOfRecursion());
 
         calculateAllNormals();
+    }
 
+    int getLevelOfRecursion() {
+        if(lodLevel == LOW) {
+            return 0;
+        }
+
+        if(lodLevel == MEDIUM) {
+            return 2;
+        }
+
+        if(lodLevel == HIGH) {
+            return 4;
+        }
     }
 
     void calculateAllNormals() {
