@@ -18,6 +18,7 @@ public:
     vector<Vector3> vertices;
     vector<vector<int>> faces;
     vector<Vector3> normais;
+    vector<vector<float>> colors;
 
     Tetrahedron(Vector3 _position) : position(_position) {
         vertexA = {1, 0, -1 / sqrt(2)};
@@ -35,17 +36,24 @@ public:
         faces.push_back({2, 0, 3}); // Face 2 = Do lado direito, para cima
         faces.push_back({1, 2, 3}); // Face 3 = De frente, para cima
 
-        subdivide(2);
+        subdivide(4);
+
+        calculateAllNormals();
 
     }
 
     void calculateAllNormals() {
         normais.clear();
+        colors.clear();
          for(int i=0; i<faces.size(); i++) {
             Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
-            glNormal3f(normal.x, normal.y, normal.z);
+            //glNormal3f(normal.x, normal.y, normal.z);
             //printf("\n normal (%d): x: %f, y: %f, z: %f", i, normal.x, normal.y, normal.z);
             normais.push_back(normal);
+            float r = rand()%266;
+            float g = rand()%266;
+            float b = rand()%266;
+            colors.push_back({r/255,g/255,b/255});
         }
     }
 
@@ -94,7 +102,7 @@ public:
 
         faces = newEdges;
         vertices = newVertices;
-        calculateAllNormals();
+        //calculateAllNormals();
 
         subdivide(depth - 1);
     }
@@ -103,10 +111,11 @@ public:
         for(int i=0; i<faces.size(); i++) {
             Vector3 normal = normais[i];
             glBegin(GL_LINES);
+               //glColor3f(colors[i][0],colors[i][1],colors[i][2]);
                glColor3f(1,0,0);
                 Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
-                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y*0.5, midpoint.z + normal.z);
+                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
             glEnd();
         }
     }
@@ -117,16 +126,19 @@ public:
         glBegin(GL_TRIANGLES);
 
         for(int i=0; i<faces.size(); i++) {
+              //  glColor3f(colors[i][0],colors[i][1],colors[i][2]);
+        //printf("\n r: %f, g: %f, b: %f", colors[i][0],colors[i][1],colors[i][2]);
+         Vector3 normal = normais[i];
+            glNormal3f(normal.x, normal.y, normal.z);
             for(int j=0; j<3; j++) {
                 Vector3 vertex = vertices[faces[i][j]]; //Obtém o vértice com base na matriz de arestas
                 glVertex3f(vertex.x, vertex.y, vertex.z);
             }
-            Vector3 normal = normais[i];
-            glNormal3f(normal.x, normal.y, normal.z);
+
         }
         glEnd();
 
-        renderNormalVectors();
+       // renderNormalVectors();
         glPopMatrix();
     }
 
