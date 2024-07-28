@@ -71,15 +71,17 @@
 	<GL/glu.h>
 	<stdlib.h>
 
-1721960329 source:c:\users\daniel\documents\github\forest-opengl\src\spot.cpp
+1722167293 source:c:\users\daniel\documents\github\forest-opengl\src\spot.cpp
 	<GL/glut.h>
 	<stdlib.h>
 	<ctype.h>
 	<cstdlib>
 	<math.h>
+	<vector>
 	"Tree.h"
 	"Terreain.h"
 	"Camera.h"
+	"ObjectsManager.h"
 	<stdio.h>
 
 1632060799 c:\users\daniel\documents\github\include\gl\glut.h
@@ -96,28 +98,50 @@
 	<GL/glu.h>
 	<stdlib.h>
 
-1721953694 c:\users\daniel\documents\github\forest-opengl\src\tree.h
+1722167357 c:\users\daniel\documents\github\forest-opengl\src\tree.h
 	"Vector3.h"
 	<GL/glut.h>
 	<stdio.h>
 	"Treetop.h"
+	"Object3d.h"
+	"Icosahedron.h"
 
 1721249990 c:\users\daniel\documents\github\forest-opengl\src\vector3.h
 	<math.h>
 
-1721958974 c:\users\daniel\documents\github\forest-opengl\src\treetop.h
+1722166931 c:\users\daniel\documents\github\forest-opengl\src\treetop.h
 	"Vector3.h"
 	<GL/glut.h>
 	<cmath>
 	"Tetrahedron.h"
 
-1721958352 c:\users\daniel\documents\github\forest-opengl\src\terreain.h
+1722137913 c:\users\daniel\documents\github\forest-opengl\src\terreain.h
 
-1721953185 c:\users\daniel\documents\github\forest-opengl\src\camera.h
+1722159293 c:\users\daniel\documents\github\forest-opengl\src\camera.h
 	"Vector3.h"
 
-1721961605 c:\users\daniel\documents\github\forest-opengl\src\tetrahedron.h
+1722166156 c:\users\daniel\documents\github\forest-opengl\src\tetrahedron.h
 	"Vector3.h"
+	"Object3d.h"
 	<math.h>
 	<vector>
+
+1722159144 c:\users\daniel\documents\github\forest-opengl\src\torus.h
+	"Vector3.h"
+	<GL/glut.h>
+	<cmath>
+
+1722165905 c:\users\daniel\documents\github\forest-opengl\src\object3d.h
+	"LodManager.h"
+	"Vector3.h"
+
+1722165245 c:\users\daniel\documents\github\forest-opengl\src\lodmanager.h
+
+1722165753 c:\users\daniel\documents\github\forest-opengl\src\objectsmanager.h
+	"Object3d.h"
+	"Vector3.h"
+	<vector>
+
+1722167096 c:\users\daniel\documents\github\forest-opengl\src\icosahedron.h
+	"Object3d.h"
 
