@@ -2,6 +2,7 @@
 Extras:
     - Exibir normais
     - Parar a câmera
+    - Iluminação rotacionando, simulando um sol
 */
 
 
@@ -21,7 +22,7 @@ Extras:
 #define SCREEN_X 1000
 #define SCREEN_Y 1000
 
-#define NUMBER_TREES 120
+#define NUMBER_TREES 60
 
 Tree* trees[NUMBER_TREES];
 Terrain *terrain;
@@ -31,12 +32,12 @@ GLfloat mat_specular[] = {1, 1, 1, 1};
 GLfloat mat_diffuse[] = {0.8, 0.5, 0.3, 1};
 GLfloat mat_shininess[] = {50};
 
-GLfloat light_0_position[] = {0, 40, 0, 1}; // Em cima da origem
+GLfloat light_0_position[] = {0, 80, 0, 1}; // Em cima da origem
 GLfloat light_0_direction[] = {0, -1, 0};  // Para a origem
 
 GLfloat light_0_diffuse[] = {1, 1, 1, 1};
 GLfloat light_0_specular[] = {1, 1, 1, 1};
-GLfloat light_0_ambient[] = {0.2, 0.2, 0.2, 1};
+GLfloat light_0_ambient[] = {0.1, 0.1, 0.1, 1};
 GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 
 float rx = 0, rz = 0;
@@ -44,6 +45,40 @@ float rx = 0, rz = 0;
 int render_mode = GL_FILL;
 
 bool camera_movemente_enabled = true;
+
+
+float rotation_angle = 0; // Ângulo de rotação da luz
+
+void renderLightSource() {
+    glPushMatrix();
+    glTranslatef(light_0_position[0], light_0_position[1], light_0_position[2]);
+    glColor3f(1.0, 1.0, 0.0); // Cor amarela para a luz
+    glutSolidSphere(7.0, 20, 20); // Desenha uma esfera sólida com raio 1
+    glPopMatrix();
+}
+
+
+void updateLightPosition() {
+    // Define o raio da rotação
+    float radius = 150.0;
+
+    // Calcula a nova posição da luz
+    light_0_position[1] = radius * sin(rotation_angle);
+    light_0_position[2] = radius * cos(rotation_angle);
+
+    //float y = dir.y * cos(a) - dir.z * sin(a);
+     //   float z = dir.y * sin(a) + dir.z * cos(a);
+
+    // Atualiza a posição da luz
+    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
+
+    // Incrementa o ângulo de rotação
+    rotation_angle += 0.001;
+    if(rotation_angle > 2 * PI) {
+        rotation_angle -= 2 * PI;
+    }
+}
+
 
 
 void creatreTrees() {
@@ -123,6 +158,10 @@ void display(void) {
         camera->move();
     }
 
+   // updateLightPosition();
+
+    renderLightSource();
+
     terrain->render();
 
     renderTrees();
@@ -134,7 +173,6 @@ void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);
 
-    printf("\nkey: %d", key);
     switch (key) {
     case 27:
         exit(0);
