@@ -27,9 +27,6 @@ Extras:
 
 #define NUMBER_TREES 50
 
-
-
-Tree* trees[NUMBER_TREES];
 Terrain *terrain;
 Camera *camera;
 
@@ -50,6 +47,8 @@ GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 float lastx = 0, lasty=0;
 
 int render_mode = GL_FILL;
+
+float radius = 150.0; // Radio da rotação da luz
 float rotation_angle = 0; // Ângulo de rotação da luz
 
 void renderLightSource() {
@@ -62,18 +61,11 @@ void renderLightSource() {
 
 
 void updateLightPosition() {
-    // Define o raio da rotação
-    float radius = 150.0;
-
     // Calcula a nova posição da luz
     light_0_position[1] = radius * sin(rotation_angle);
     light_0_position[2] = radius * cos(rotation_angle);
 
-    //float y = dir.y * cos(a) - dir.z * sin(a);
-     //   float z = dir.y * sin(a) + dir.z * cos(a);
-
-    // Atualiza a posição da luz
-    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
+    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posição da luz
 
     // Incrementa o ângulo de rotação
     rotation_angle += 0.001;
@@ -81,8 +73,6 @@ void updateLightPosition() {
         rotation_angle -= 2 * PI;
     }
 }
-
-
 
 void creatreTrees() {
     for(int i=0; i<NUMBER_TREES; i++) {
@@ -92,8 +82,7 @@ void creatreTrees() {
         float z = rand()%(max-min+1)+min;
         float y = 0;
         float size = rand()%(12-8+1)+8;
-        int toptree = rand()%2;
-
+        int toptree = rand()%3;
         objectsManager->addObject(new Tree({x,y,z}, size, toptree));
     }
 }
@@ -158,12 +147,12 @@ void display(void) {
     camera->move();
 
     updateLightPosition();
-
     renderLightSource();
 
     terrain->render();
 
     objectsManager->render(camera->position);
+
     glutSwapBuffers();
 }
 
@@ -196,10 +185,7 @@ void keyboard(unsigned char key, int x, int y)
         break;
     }
 
-
-
 }
-
 
 void MotionFunc(int x, int y) {
 
@@ -212,7 +198,6 @@ void MotionFunc(int x, int y) {
     camera->updatePitch(dy);
 }
 
-////////////////////////////////////////////////////////////////////////////////////////
 int main(int argc, char **argv) {
     glutInit(&argc, argv);
 
