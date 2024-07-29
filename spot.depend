@@ -71,7 +71,7 @@
 	<GL/glu.h>
 	<stdlib.h>
 
-1722224107 source:c:\users\daniel\documents\github\forest-opengl\src\spot.cpp
+1722225399 source:c:\users\daniel\documents\github\forest-opengl\src\spot.cpp
 	<GL/glut.h>
 	<stdlib.h>
 	<ctype.h>
@@ -98,13 +98,13 @@
 	<GL/glu.h>
 	<stdlib.h>
 
-1722224620 c:\users\daniel\documents\github\forest-opengl\src\tree.h
+1722225505 c:\users\daniel\documents\github\forest-opengl\src\tree.h
 	"Vector3.h"
 	<GL/glut.h>
 	<stdio.h>
-	"Treetop.h"
 	"Object3d.h"
 	"Icosahedron.h"
+	"Tetrahedron.h"
 	"Cylinder.h"
 
 1722224475 c:\users\daniel\documents\github\forest-opengl\src\vector3.h
@@ -121,7 +121,7 @@
 1722223797 c:\users\daniel\documents\github\forest-opengl\src\camera.h
 	"Vector3.h"
 
-1722224136 c:\users\daniel\documents\github\forest-opengl\src\tetrahedron.h
+1722225970 c:\users\daniel\documents\github\forest-opengl\src\tetrahedron.h
 	"Vector3.h"
 	"Object3d.h"
 	<math.h>
@@ -148,7 +148,7 @@
 	<vector>
 	<cmath>
 
-1722224608 c:\users\daniel\documents\github\forest-opengl\src\cylinder.h
+1722226995 c:\users\daniel\documents\github\forest-opengl\src\cylinder.h
 	"Vector3.h"
 	"Object3d.h"
 
