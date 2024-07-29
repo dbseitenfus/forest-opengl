@@ -42,6 +42,7 @@
 			<Add library="../lib/libglu32.a" />
 		</Linker>
 		<Unit filename="src/Camera.h" />
+		<Unit filename="src/Cylinder.h" />
 		<Unit filename="src/Icosahedron.h" />
 		<Unit filename="src/LodManager.h" />
 		<Unit filename="src/Object3d.h" />
@@ -50,7 +51,6 @@
 		<Unit filename="src/Tetrahedron.h" />
 		<Unit filename="src/Torus.h" />
 		<Unit filename="src/Tree.h" />
-		<Unit filename="src/Treetop.h" />
 		<Unit filename="src/Vector3.h" />
 		<Unit filename="src/spot.cpp" />
 		<Extensions>
