@@ -3,6 +3,7 @@ Extras:
     - Exibir normais
     - Parar a câmera
     - Iluminação rotacionando, simulando um sol
+    - LOD
 */
 
 
