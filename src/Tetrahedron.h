@@ -65,10 +65,12 @@ public:
     void calculateAllNormals() {
         normais.clear();
         colors.clear();
+        int bottom_face_index = pow(4, getLevelOfRecursion()); // para inverter as normais dos vértices de baixo
          for(int i=0; i<faces.size(); i++) {
             Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
-            //glNormal3f(normal.x, normal.y, normal.z);
-            //printf("\n normal (%d): x: %f, y: %f, z: %f", i, normal.x, normal.y, normal.z);
+            if(i < bottom_face_index) {
+                normal = normal * -1;
+            }
             normais.push_back(normal);
             float r = rand()%266;
             float g = rand()%266;
