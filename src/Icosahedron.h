@@ -144,9 +144,8 @@ public:
 
     void renderNormalVectors() {
         for(int i=0; i<faces.size(); i++) {
-            Vector3 normal = normals[i];
+            Vector3 normal = normals[i]*0.2;
             glBegin(GL_LINES);
-               //glColor3f(colors[i][0],colors[i][1],colors[i][2]);
                glColor3f(1,0,0);
                 Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
