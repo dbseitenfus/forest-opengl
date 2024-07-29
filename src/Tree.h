@@ -84,10 +84,13 @@ public:
         glPushMatrix();
             glColor3f(0,1,0);
             if(treetop->type == 0) {
+                tetrahedron->renderNormals = renderNormals;
+
                renderTetrahedron();
             }else if(treetop->type == 1) {
                 glTranslatef(position.x, size+1, position.z);
                 glScalef(size-4, size-4, size-4);
+                icosahedron->renderNormals = renderNormals;
                 icosahedron->render();
             }
            // treetop->render();

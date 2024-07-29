@@ -158,7 +158,9 @@ public:
         }
         glEnd();
 
-       // renderNormalVectors();
+        if(renderNormals) {
+            renderNormalVectors();
+        }
         glPopMatrix();
     }
 

@@ -42,6 +42,14 @@ public:
         object->setLod(LOW);
         return;
     }
+
+    void changeNormalVisualization() {
+        for(int i=0; i<objects.size(); i++) {
+            Object3d *object = objects[i];
+            object->renderNormals = !object->renderNormals;
+        }
+
+    }
 };
 
 #endif // OBJECTSMANAGER_H_INCLUDED

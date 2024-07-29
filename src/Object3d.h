@@ -9,6 +9,7 @@ class Object3d {
 public:
     Vector3 position;
     LodLevel lodLevel;
+    bool renderNormals = false;
 
     virtual void render() {
     }

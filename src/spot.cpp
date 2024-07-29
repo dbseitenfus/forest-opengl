@@ -220,6 +220,9 @@ void keyboard(unsigned char key, int x, int y)
         }
         glPolygonMode(GL_FRONT_AND_BACK, render_mode);
         break;
+        case 'n':
+            objectsManager->changeNormalVisualization();
+        break;
     }
 }
 
