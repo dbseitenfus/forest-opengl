@@ -11,12 +11,14 @@ public:
     Vector3 dir;
     Vector3 up = {0,1,0};
     float speed;
+    float original_speed;
     float sensibility;
-
-    float yaw;
+    float yaw = 0;
+    float pitch = 0;
 
     Camera(Vector3 _position, Vector3 _dir) : position(_position), dir(_dir) {
-        speed = 0.3;
+        original_speed = 0.3;
+        speed = original_speed;
         sensibility = 0.3;
     }
 
@@ -31,10 +33,11 @@ public:
         return (grau*PI)/180;
     }
 
-
     void move() {
-        dir.x = sin(yaw);
-        dir.z = -cos(yaw);
+        dir.x = cos(pitch)*cos(yaw);
+        dir.y = sin(pitch);
+        dir.z = cos(pitch)*sin(yaw);
+
         dir = dir.normalize();
 
         position = position + dir * speed;
@@ -44,59 +47,16 @@ public:
         yaw += convertGrausToRad(_yaw) * sensibility;
     }
 
-    float angle = 0.2;
-
-    void rotateY(int direction) {
-        float a = angle * direction;
-        float x = dir.x * cos(a) + dir.z * sin(a);
-        float z = - dir.x * sin(a) + dir.z * cos(a);
-        dir.x = x;
-        dir.z = z;
-
+    void updatePitch(float _pitch){
+        pitch += convertGrausToRad(_pitch) * sensibility;
     }
 
-    void rotateX(int direction) {
-        float a = angle * direction;
-        float y = dir.y * cos(a) - dir.z * sin(a);
-        float z = dir.y * sin(a) + dir.z * cos(a);
-        dir.y = y;
-        dir.z = z;
-        normalizeDir();
-    }
-
-    void rotateZ(int direction) {
-        float a = angle * direction;
-        float x = dir.x * cos(a) - dir.y * sin(a);
-        float y = dir.x * sin(a) + dir.y * cos(a);
-        dir.x = x;
-        dir.y = y;
-        normalizeDir();
-    }
-
-    void left() {
-        dir.x = 0;
-        dir.y = 0;
-        dir.z += 0.01;
-        //normalizeDir();
-    }
-
-    void right() {
-        dir.z += sensibility;
-        normalizeDir();
-    }
-
-    void moveUp() {
-        dir.y += sensibility;
-        normalizeDir();
-    }
-
-    void down() {
-        dir.y -= sensibility;
-        normalizeDir();
-    }
-
-    void normalizeDir() {
-        dir = dir.normalize();
+    void stopOrMove() {
+        if(speed == 0) {
+            speed = original_speed;
+        }else {
+            speed = 0;
+        }
     }
 
 };

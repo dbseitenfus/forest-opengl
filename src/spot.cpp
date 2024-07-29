@@ -46,15 +46,10 @@ GLfloat light_0_specular[] = {1, 1, 1, 1};
 GLfloat light_0_ambient[] = {0.1, 0.1, 0.1, 1};
 GLint light_0_cutoff = 180; // Ângulo de abertura. Max é 180.
 
-float rx = 0, rz = 0;
+float lastx = 0, lasty=0;
 
 int render_mode = GL_FILL;
-
-bool camera_movemente_enabled = true;
-
 float rotation_angle = 0; // Ângulo de rotação da luz
-
-
 
 void renderLightSource() {
     glPushMatrix();
@@ -159,11 +154,9 @@ void display(void) {
     glLoadIdentity();
 
     camera->lookAt();
-    if(camera_movemente_enabled) {
-        camera->move();
-    }
+    camera->move();
 
-   // updateLightPosition();
+    updateLightPosition();
 
     renderLightSource();
 
@@ -172,6 +165,7 @@ void display(void) {
     objectsManager->render(camera->position);
     glutSwapBuffers();
 }
+
 
 // Faz a leitura da entrada do usuário
 void keyboard(unsigned char key, int x, int y)
@@ -184,32 +178,7 @@ void keyboard(unsigned char key, int x, int y)
         break;
 
     case 32:
-        camera_movemente_enabled = !camera_movemente_enabled;
-        break;
-
-
-    case 'z':
-        camera->rotateZ(1);
-        break;
-
-    case 'x':
-        camera->rotateZ(-1);
-        break;
-
-    case 'w':
-        camera->rotateX(-1);
-        break;
-
-    case 's':
-        camera->rotateX(1);
-        break;
-
-    case 'd':
-        camera->rotateY(-1);
-        break;
-
-     case 'a':
-        camera->rotateY(1);
+        camera->stopOrMove();
         break;
 
     case 'p':
@@ -220,25 +189,26 @@ void keyboard(unsigned char key, int x, int y)
         }
         glPolygonMode(GL_FRONT_AND_BACK, render_mode);
         break;
+
         case 'n':
             objectsManager->changeNormalVisualization();
         break;
     }
+
+
+
 }
 
-float lastx = 0;
 
 void MotionFunc(int x, int y) {
 
     float dx = x - lastx;
+    float dy = y - lasty;
     lastx = x;
-
-    printf("\n dx: %f", dx);
+    lasty = y;
 
     camera->updateYaw(dx);
-
-    rx = x;
-    rz = y;
+    camera->updatePitch(dy);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
