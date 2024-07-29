@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Object3d.h"
 #include "Icosahedron.h"
+#include "Tetrahedron.h"
 #include "Cylinder.h"
 
 
@@ -13,13 +14,12 @@ class Tree : public Object3d {
 public:
     float size;
     Cylinder *cylinder;
-    Treetop *treetop;
     Tetrahedron *tetrahedron;
     Icosahedron *icosahedron;
+    int treetop_type;
 
-    Tree(Vector3 _position, float _size, int treetop_type) : Object3d(_position), size(_size)  {
+    Tree(Vector3 _position, float _size, int _treetop_type) : Object3d(_position), size(_size), treetop_type(_treetop_type)  {
         cylinder = new Cylinder(position, size);
-        treetop = new Treetop(treetop_type, size);
         if(treetop_type == 0) {
             tetrahedron = new Tetrahedron({0,0,0});
         }else {
@@ -29,7 +29,7 @@ public:
 
     void reshape() {
         cylinder->lodLevel = lodLevel;
-        if(treetop->type == 0) {
+        if(treetop_type == 0) {
             tetrahedron->setLod(lodLevel);
             tetrahedron->reshape();
         }else{
@@ -55,20 +55,18 @@ public:
 
         cylinder->render();
 
-        // Renderizar esfera
         glPushMatrix();
             glColor3f(0,1,0);
-            if(treetop->type == 0) {
+            if(treetop_type == 0) {
                 tetrahedron->renderNormals = renderNormals;
 
                renderTetrahedron();
-            }else if(treetop->type == 1) {
+            }else if(treetop_type == 1) {
                 glTranslatef(position.x, size+1, position.z);
                 glScalef(size-4, size-4, size-4);
                 icosahedron->renderNormals = renderNormals;
                 icosahedron->render();
             }
-           // treetop->render();
         glPopMatrix();
     }
 
