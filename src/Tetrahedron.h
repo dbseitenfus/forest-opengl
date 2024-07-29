@@ -82,11 +82,7 @@ public:
         vector1 = v2 - v1;
         vector2 = v3 - v1;
 
-        Vector3 normal;
-        normal.x = (vector1.y * vector2.z) - (vector1.z * vector2.y);
-        normal.y = (vector1.z * vector2.x) - (vector1.x * vector2.z);
-        normal.z = (vector1.x * vector2.y) - (vector1.y * vector2.x);
-
+        Vector3 normal = vector1 ^ vector2;
         return normal.normalize();
     }
 

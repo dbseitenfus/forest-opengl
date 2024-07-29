@@ -3,6 +3,8 @@
 
 #include <math.h>
 
+#define PI 3.1415926535897932
+
 class Vector3
 {
 public:
@@ -99,11 +101,14 @@ public:
 		return( (*this - v).norma() );
 	}
 
-//	normaliza o vetor
-	Vector3 normalize( void )
-	{
-		return( (*this) / (this->norma()) );
-	}
+    Vector3 normalize(void) {
+        float length = this->norma();
+        if (length == 0.0f) {
+            // Retornar um vetor nulo ou lidar com o caso de vetor zero de outra forma
+            return Vector3(0.0f, 0.0f, 0.0f);
+        }
+        return (*this) / length;
+    }
 
 	//	normaliza o vetor
 	Vector3 extende(float val)
