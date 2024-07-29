@@ -4,7 +4,6 @@
 #include "Vector3.h"
 #include <GL/glut.h>
 #include <stdio.h>
-#include "Treetop.h"
 #include "Object3d.h"
 #include "Icosahedron.h"
 
