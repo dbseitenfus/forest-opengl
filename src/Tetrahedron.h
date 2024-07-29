@@ -18,13 +18,21 @@ public:
     vector<Vector3> vertices;
     vector<vector<int>> faces;
     vector<Vector3> normais;
-    vector<vector<float>> colors;
 
-    Tetrahedron(Vector3 _position) : Object3d(_position) {
+    bool normalizeVertex;
+
+    Tetrahedron(Vector3 _position, bool _normalizeVertex) : Object3d(_position), normalizeVertex(_normalizeVertex) {
         vertexA = {1, 0, -1 / sqrt(2)};
         vertexB = {-1, 0, -1 / sqrt(2)};
         vertexC = {0, 0, 1 / sqrt(2)};
         vertexD = {0, sqrt(2), 0};
+
+        if(normalizeVertex) {
+            vertexA = vertexA.normalize();
+            vertexB = vertexB.normalize();
+            vertexC = vertexC.normalize();
+            vertexD = vertexD.normalize();
+        }
 
         reshape();
     }
@@ -32,6 +40,7 @@ public:
     void reshape() {
         vertices.clear();
         faces.clear();
+
         vertices.push_back(vertexA);
         vertices.push_back(vertexB);
         vertices.push_back(vertexC);
@@ -64,7 +73,6 @@ public:
 
     void calculateAllNormals() {
         normais.clear();
-        colors.clear();
         int bottom_face_index = pow(4, getLevelOfRecursion()); // para inverter as normais dos vértices de baixo
          for(int i=0; i<faces.size(); i++) {
             Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
@@ -72,10 +80,6 @@ public:
                 normal = normal * -1;
             }
             normais.push_back(normal);
-            float r = rand()%266;
-            float g = rand()%266;
-            float b = rand()%266;
-            colors.push_back({r/255,g/255,b/255});
         }
     }
 
@@ -105,6 +109,12 @@ public:
             Vector3 m2 = (v2 + v3) * 0.5;
             Vector3 m3 = (v3 + v1) * 0.5;
 
+            if(normalizeVertex) {
+                m1 = m1.normalize();
+                m2 = m2.normalize();
+                m3 = m3.normalize();
+            }
+
             int i1 = newVertices.size();
             newVertices.push_back(m1);
             int i2 = newVertices.size();
@@ -112,7 +122,7 @@ public:
             int i3 = newVertices.size();
             newVertices.push_back(m3);
 
-            newEdges.push_back({faces[i][0], i1, i3}); //TODO: Verificar essa ordem
+            newEdges.push_back({faces[i][0], i1, i3}); //count clock-wise
             newEdges.push_back({i1, faces[i][1], i2});
             newEdges.push_back({i2, faces[i][2], i3});
             newEdges.push_back({i1, i2, i3});
@@ -120,16 +130,14 @@ public:
 
         faces = newEdges;
         vertices = newVertices;
-        //calculateAllNormals();
 
         subdivide(depth - 1);
     }
 
     void renderNormalVectors() {
         for(int i=0; i<faces.size(); i++) {
-            Vector3 normal = normais[i];
+            Vector3 normal = normais[i]*0.2;
             glBegin(GL_LINES);
-               //glColor3f(colors[i][0],colors[i][1],colors[i][2]);
                glColor3f(1,0,0);
                 Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
@@ -144,8 +152,6 @@ public:
         glBegin(GL_TRIANGLES);
 
         for(int i=0; i<faces.size(); i++) {
-              //  glColor3f(colors[i][0],colors[i][1],colors[i][2]);
-        //printf("\n r: %f, g: %f, b: %f", colors[i][0],colors[i][1],colors[i][2]);
          Vector3 normal = normais[i];
             glNormal3f(normal.x, normal.y, normal.z);
             for(int j=0; j<3; j++) {
