@@ -2,122 +2,158 @@
 #define ICOSAHEDRON_H_INCLUDED
 
 #include "Object3d.h"
+#include <vector>
+#include <cmath>
+
+using namespace std;
 
 class Icosahedron : public Object3d {
-
 public:
+    vector<Vector3> vertices;
+    vector<vector<int>> faces;
+    vector<Vector3> normals;
+    vector<vector<float>> colors;
+
+    const float X = 0.525731112119133606;
+    const float Z = 0.850650808352039932;
+
     Icosahedron(Vector3 _position) : Object3d(_position) {
-
-    }
-
-     void calculateNormal(float x1, float y1, float z1,
-                         float x2, float y2, float z2,
-                         float x3, float y3, float z3,
-                         float* normal) {
-        float v1[3], v2[3];
-
-        v1[0] = x2 - x1;
-        v1[1] = y2 - y1;
-        v1[2] = z2 - z1;
-
-        v2[0] = x3 - x1;
-        v2[1] = y3 - y1;
-        v2[2] = z3 - z1;
-
-        normal[0] = v1[1] * v2[2] - v1[2] * v2[1];
-        normal[1] = v1[2] * v2[0] - v1[0] * v2[2];
-        normal[2] = v1[0] * v2[1] - v1[1] * v2[0];
-
-        // Normalize the normal
-        float length = sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
-        if (length != 0) {
-            normal[0] /= length;
-            normal[1] /= length;
-            normal[2] /= length;
-        }
-    }
-
-    void normalizeVertex(float* v) {
-        float length = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-        v[0] /= length;
-        v[1] /= length;
-        v[2] /= length;
-    }
-
-    void midpoint(const float* v1, const float* v2, float* midpoint) {
-        midpoint[0] = (v1[0] + v2[0]) / 2.0f;
-        midpoint[1] = (v1[1] + v2[1]) / 2.0f;
-        midpoint[2] = (v1[2] + v2[2]) / 2.0f;
-        normalizeVertex(midpoint);
-    }
-
-    void subdivide(const float* v1, const float* v2, const float* v3, int depth) {
-        if (depth == 0) {
-            float normal[3];
-            calculateNormal(v1[0], v1[1], v1[2], v2[0], v2[1], v2[2], v3[0], v3[1], v3[2], normal);
-            glNormal3fv(normal);
-            glVertex3fv(v1);
-            glVertex3fv(v2);
-            glVertex3fv(v3);
-            return;
-        }
-
-        float v12[3], v23[3], v31[3];
-        midpoint(v1, v2, v12);
-        midpoint(v2, v3, v23);
-        midpoint(v3, v1, v31);
-
-        subdivide(v1, v12, v31, depth - 1);
-        subdivide(v2, v23, v12, depth - 1);
-        subdivide(v3, v31, v23, depth - 1);
-        subdivide(v12, v23, v31, depth - 1);
-    }
-
-    int getLevelOfRecursion() {
-        if(lodLevel == LOW) {
-            return 1;
-        }
-
-        if(lodLevel == MEDIUM) {
-            return 3;
-        }
-
-        if(lodLevel == HIGH) {
-            return 4;
-        }
+        reshape();
     }
 
     void reshape() {
+        vertices.clear();
+        faces.clear();
+        normals.clear();
+        colors.clear();
 
-    }
-
-    void render() {
-        const float X = 0.525731112119133606;
-        const float Z = 0.850650808352039932;
-        const float N = 0.0;
-
-        static GLfloat vdata[12][3] = {
-            {-X, N, Z}, {X, N, Z}, {-X, N, -Z}, {X, N, -Z},
-            {N, Z, X}, {N, Z, -X}, {N, -Z, X}, {N, -Z, -X},
-            {Z, X, N}, {-Z, X, N}, {Z, -X, N}, {-Z, -X, N}
+        vertices = {
+            {-X, 0.0, Z}, {X, 0.0, Z}, {-X, 0.0, -Z}, {X, 0.0, -Z},
+            {0.0, Z, X}, {0.0, Z, -X}, {0.0, -Z, X}, {0.0, -Z, -X},
+            {Z, X, 0.0}, {-Z, X, 0.0}, {Z, -X, 0.0}, {-Z, -X, 0.0}
         };
 
-        static GLuint tindices[20][3] = {
+        faces = {
             {0, 4, 1}, {0, 9, 4}, {9, 5, 4}, {4, 5, 8}, {4, 8, 1},
             {8, 10, 1}, {8, 3, 10}, {5, 3, 8}, {5, 2, 3}, {2, 7, 3},
             {7, 10, 3}, {7, 6, 10}, {7, 11, 6}, {11, 0, 6}, {0, 1, 6},
             {6, 1, 10}, {9, 0, 11}, {9, 11, 2}, {9, 2, 5}, {7, 2, 11}
         };
 
-        glBegin(GL_TRIANGLES);
-        for (int i = 0; i < 20; i++) {
-            // Invert the order of vertices to correct the normal direction
-            subdivide(vdata[tindices[i][2]], vdata[tindices[i][1]], vdata[tindices[i][0]], getLevelOfRecursion());
+        subdivide(getLevelOfRecursion());
+        calculateAllNormals();
+        colors.resize(faces.size());
+        for (int i = 0; i < faces.size(); ++i) {
+            float r = rand() % 266 / 255.0f;
+            float g = rand() % 266 / 255.0f;
+            float b = rand() % 266 / 255.0f;
+            colors[i] = {r, g, b};
         }
-        glEnd();
     }
 
-};
+    int getLevelOfRecursion() {
+        switch (lodLevel) {
+            case LOW:    return 1;
+            case MEDIUM: return 2;
+            case HIGH:   return 3;
+            default:     return 0;
+        }
+    }
 
+    void calculateAllNormals() {
+        normals.resize(faces.size());
+        for (int i = 0; i < faces.size(); ++i) {
+            Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]);
+            normals[i] = normal;
+        }
+    }
+
+    Vector3 calculateNormal(Vector3 v1, Vector3 v2, Vector3 v3) { // Vertex 1, 2 e 3
+        Vector3 vector1, vector2;
+        vector1 = v2 - v1;
+        vector2 = v3 - v1;
+
+        Vector3 normal = vector1 ^ vector2;
+
+        return normal.normalize() * -1;
+    }
+
+    void subdivide(int depth) {
+        if (depth == 0) {
+            return;
+        }
+
+        vector<vector<int>> newFaces;
+        vector<Vector3> newVertices = vertices;
+
+        for (const auto& face : faces) {
+            Vector3 v1 = vertices[face[0]];
+            Vector3 v2 = vertices[face[1]];
+            Vector3 v3 = vertices[face[2]];
+
+            Vector3 m1 = (v1 + v2) * 0.5;
+            Vector3 m2 = (v2 + v3) * 0.5;
+            Vector3 m3 = (v3 + v1) * 0.5;
+
+            m1 = m1.normalize();
+            m2 = m2.normalize();
+            m3 = m3.normalize();
+
+            int i1 = newVertices.size();
+            newVertices.push_back(m1);
+            int i2 = newVertices.size();
+            newVertices.push_back(m2);
+            int i3 = newVertices.size();
+            newVertices.push_back(m3);
+
+            newFaces.push_back({face[0], i1, i3});
+            newFaces.push_back({i1, face[1], i2});
+            newFaces.push_back({i2, face[2], i3});
+            newFaces.push_back({i1, i2, i3});
+        }
+
+        faces = newFaces;
+        vertices = newVertices;
+        subdivide(depth - 1);
+    }
+
+    void render() {
+        glPushMatrix();
+        glTranslatef(position.x, position.y, position.z);
+
+        // Render faces
+        glBegin(GL_TRIANGLES);
+        for (int i = 0; i < faces.size(); ++i) {
+            Vector3 normal = normals[i];
+            glNormal3f(normal.x, normal.y, normal.z);
+
+            for (int j = 0; j < 3; ++j) {
+                Vector3 vertex = vertices[faces[i][j]];
+                glVertex3f(vertex.x, vertex.y, vertex.z);
+            }
+        }
+        glEnd();
+
+        if(renderNormals) {
+            renderNormalVectors();
+        }
+
+
+        glPopMatrix();
+    }
+
+    void renderNormalVectors() {
+        for(int i=0; i<faces.size(); i++) {
+            Vector3 normal = normals[i];
+            glBegin(GL_LINES);
+               //glColor3f(colors[i][0],colors[i][1],colors[i][2]);
+               glColor3f(1,0,0);
+                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
+                glVertex3f(midpoint.x, midpoint.y, midpoint.z);
+                glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
+            glEnd();
+        }
+    }
+};
 
 #endif // ICOSAHEDRON_H_INCLUDED
