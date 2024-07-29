@@ -21,15 +21,17 @@ public:
     Tree(Vector3 _position, float _size, int _treetop_type) : Object3d(_position), size(_size), treetop_type(_treetop_type)  {
         cylinder = new Cylinder(position, size);
         if(treetop_type == 0) {
-            tetrahedron = new Tetrahedron({0,0,0});
-        }else {
+            tetrahedron = new Tetrahedron({0,0,0}, false);
+        }else if(treetop_type == 1) {
             icosahedron = new Icosahedron({0,0,0});
+        } else if(treetop_type == 2) {
+            tetrahedron = new Tetrahedron({0,0,0}, true);
         }
     }
 
     void reshape() {
         cylinder->lodLevel = lodLevel;
-        if(treetop_type == 0) {
+        if(treetop_type == 0 || treetop_type == 2) {
             tetrahedron->setLod(lodLevel);
             tetrahedron->reshape();
         }else{
@@ -58,14 +60,19 @@ public:
         glPushMatrix();
             glColor3f(0,1,0);
             if(treetop_type == 0) {
-                tetrahedron->renderNormals = renderNormals;
-
+               tetrahedron->renderNormals = renderNormals;
                renderTetrahedron();
             }else if(treetop_type == 1) {
                 glTranslatef(position.x, size+1, position.z);
                 glScalef(size-4, size-4, size-4);
                 icosahedron->renderNormals = renderNormals;
                 icosahedron->render();
+            } else if(treetop_type == 2) {
+                tetrahedron->renderNormals = renderNormals;
+                glTranslatef(position.x, size, position.z); // Posicionar esfera acima do cilindro
+                glScalef(size, size, size);
+                glColor3f(0.3,0.7,0);
+                tetrahedron->render();
             }
         glPopMatrix();
     }
