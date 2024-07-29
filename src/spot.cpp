@@ -223,7 +223,17 @@ void keyboard(unsigned char key, int x, int y)
     }
 }
 
+float lastx = 0;
+
 void MotionFunc(int x, int y) {
+
+    float dx = x - lastx;
+    lastx = x;
+
+    printf("\n dx: %f", dx);
+
+    camera->updateYaw(dx);
+
     rx = x;
     rz = y;
 }
