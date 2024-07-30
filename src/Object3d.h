@@ -1,8 +1,11 @@
 #ifndef OBJECT3D_H_INCLUDED
 #define OBJECT3D_H_INCLUDED
 
-#include "LodManager.h"
 #include "Vector3.h"
+
+enum LodLevel {
+    LOW, MEDIUM, HIGH
+};
 
 class Object3d {
 
