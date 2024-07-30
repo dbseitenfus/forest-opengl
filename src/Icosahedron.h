@@ -12,7 +12,6 @@ public:
     vector<Vector3> vertices;
     vector<vector<int>> faces;
     vector<Vector3> normals;
-    vector<vector<float>> colors;
 
     const float X = 0.525731112119133606;
     const float Z = 0.850650808352039932;
@@ -25,7 +24,6 @@ public:
         vertices.clear();
         faces.clear();
         normals.clear();
-        colors.clear();
 
         vertices = {
             {-X, 0.0, Z}, {X, 0.0, Z}, {-X, 0.0, -Z}, {X, 0.0, -Z},
@@ -42,13 +40,6 @@ public:
 
         subdivide(getLevelOfRecursion());
         calculateAllNormals();
-        colors.resize(faces.size());
-        for (int i = 0; i < faces.size(); ++i) {
-            float r = rand() % 266 / 255.0f;
-            float g = rand() % 266 / 255.0f;
-            float b = rand() % 266 / 255.0f;
-            colors[i] = {r, g, b};
-        }
     }
 
     int getLevelOfRecursion() {
