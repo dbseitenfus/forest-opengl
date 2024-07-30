@@ -43,12 +43,12 @@
 		</Linker>
 		<Unit filename="src/Camera.h" />
 		<Unit filename="src/Cylinder.h" />
+		<Unit filename="src/Frames.h" />
 		<Unit filename="src/Icosahedron.h" />
 		<Unit filename="src/Object3d.h" />
 		<Unit filename="src/ObjectsManager.h" />
 		<Unit filename="src/Terreain.h" />
 		<Unit filename="src/Tetrahedron.h" />
-		<Unit filename="src/Torus.h" />
 		<Unit filename="src/Tree.h" />
 		<Unit filename="src/Vector3.h" />
 		<Unit filename="src/main.cpp" />
