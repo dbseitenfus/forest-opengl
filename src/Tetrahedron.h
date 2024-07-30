@@ -51,7 +51,6 @@ public:
         faces.push_back({2, 0, 3}); // Face 2 = Do lado direito, para cima
         faces.push_back({1, 2, 3}); // Face 3 = De frente, para cima
 
-
         subdivide(getLevelOfRecursion());
 
         calculateAllNormals();
@@ -158,7 +157,6 @@ public:
                 Vector3 vertex = vertices[faces[i][j]]; //Obtém o vértice com base na matriz de arestas
                 glVertex3f(vertex.x, vertex.y, vertex.z);
             }
-
         }
         glEnd();
 
