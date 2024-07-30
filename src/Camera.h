@@ -2,6 +2,7 @@
 #define CAMERA_H_INCLUDED
 
 #include "Vector3.h"
+#include "Frames.h"
 
 class Camera {
 
@@ -17,7 +18,7 @@ public:
     float pitch = 0;
 
     Camera(Vector3 _position, Vector3 _dir) : position(_position), dir(_dir) {
-        original_speed = 0.3;
+        original_speed = 10;
         speed = original_speed;
         sensibility = 0.3;
     }
@@ -26,11 +27,15 @@ public:
         Vector3 center = position + dir;
         gluLookAt(position.x, position.y, position.z,  // De onde a câmera está posicionada
               center.x,center.y, center.z,             // Para onde a câmera está olhando
-              up.x, up.y, up.z);                  // Vetor Up
+              up.x, up.y, up.z);                       // Vetor Up
     }
 
     float convertGrausToRad(float grau) {
         return (grau*PI)/180;
+    }
+
+    float getNormalizedVelocity(int velocity) {
+        return (1.0/Frames::fps)*velocity;
     }
 
     void move() {
@@ -40,7 +45,7 @@ public:
 
         dir = dir.normalize();
 
-        position = position + dir * speed;
+        position = position + dir * getNormalizedVelocity(speed);
     }
 
     void updateYaw(float _yaw) {
