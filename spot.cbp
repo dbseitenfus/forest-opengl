@@ -44,7 +44,6 @@
 		<Unit filename="src/Camera.h" />
 		<Unit filename="src/Cylinder.h" />
 		<Unit filename="src/Icosahedron.h" />
-		<Unit filename="src/LodManager.h" />
 		<Unit filename="src/Object3d.h" />
 		<Unit filename="src/ObjectsManager.h" />
 		<Unit filename="src/Terreain.h" />
@@ -52,7 +51,7 @@
 		<Unit filename="src/Torus.h" />
 		<Unit filename="src/Tree.h" />
 		<Unit filename="src/Vector3.h" />
-		<Unit filename="src/spot.cpp" />
+		<Unit filename="src/main.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>
