@@ -8,7 +8,6 @@ class Terrain {
     GLfloat heightmap[TERRAIN_SIZE][TERRAIN_SIZE];
     GLfloat normals[TERRAIN_SIZE][TERRAIN_SIZE][3];
 
-
 public:
 
     Terrain() {
