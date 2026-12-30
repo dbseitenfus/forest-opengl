@@ -8,7 +8,7 @@
 class ObjectsManager {
 public:
 
-    vector<Object3d*> objects;
+    std::vector<Object3d*> objects;
 
     ObjectsManager() {
 
@@ -19,10 +19,10 @@ public:
     }
 
     void render(Vector3 cameraPos) {
-        for(int i=0; i<objects.size(); i++) {
+        for (size_t i = 0; i < objects.size(); i++) {
             Object3d *object = objects[i];
-            object->render();
             checkLodLevel(object, cameraPos);
+            object->render();
         }
 
     }
@@ -44,7 +44,7 @@ public:
     }
 
     void changeNormalVisualization() {
-        for(int i=0; i<objects.size(); i++) {
+        for (size_t i = 0; i < objects.size(); i++) {
             Object3d *object = objects[i];
             object->renderNormals = !object->renderNormals;
         }

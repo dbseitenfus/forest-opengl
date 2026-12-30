@@ -1,10 +1,11 @@
 /**
 
 Instruções:
-    - Controle a câmera pelo mouse
+    - Clique e arraste o mouse para controlar a câmera
     - Pressione 'n' para exibir as normais
     - Pressione 'p' para exibir em wireframe
     - Pressione 'espaço' para mover/parar a câmera
+    - Pressione 'esc' para sair
 
 Extras:
     - Exibir normais
@@ -54,6 +55,7 @@ int render_mode = GL_FILL;
 
 float radius = 150.0; // Radio da rotação da luz
 float rotation_angle = 0; // Ângulo de rotação da luz
+float rotation_speed = 0.06; // Velocidade de rotação da luz (rad/s)
 
 void renderLightSource() {
     glPushMatrix();
@@ -70,7 +72,7 @@ void updateLightPosition() {
     glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posição da luz
 
     // Incrementa o ângulo de rotação
-    rotation_angle += 0.001;
+    rotation_angle += rotation_speed / Frames::fps;
     if(rotation_angle > 2 * PI) {
         rotation_angle -= 2 * PI;
     }
@@ -82,7 +84,7 @@ void createTrees() {
         int min = -max;
         float x = rand()%(max-min+1)+min;
         float z = rand()%(max-min+1)+min;
-        float y = 0;
+        float y = terrain->getHeight(x, z);
         float size = rand()%(12-8+1)+8;
         int toptree = rand()%3;
         objectsManager->addObject(new Tree({x,y,z}, size, toptree));
@@ -95,15 +97,6 @@ void init() {
     terrain = new Terrain();
     createTrees();
     camera = new Camera({0,20,0}, {1,0,0});
-    float abertura = 90.0;
-    float znear = 1;
-    float zfar = TERRAIN_SIZE;
-    float aspect = 1;
-
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluPerspective(abertura, aspect, znear, zfar);
-    glMatrixMode(GL_MODELVIEW);
     glShadeModel(GL_SMOOTH);
 
     glClearColor(0, 0, 0, 1);
@@ -115,7 +108,7 @@ void init() {
     // Habilitar iluminação
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
-    //glEnable(GL_NORMALIZE);
+    glEnable(GL_NORMALIZE); // As copas usam glScalef, que altera o tamanho das normais
 
     // Definir propriedades da luz
     glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
@@ -137,6 +130,20 @@ void init() {
     // Definir propriedades do material
     glMaterialfv(GL_FRONT, GL_SPECULAR, mat_specular);
     glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);
+}
+
+// Ajusta a projeção ao tamanho da janela
+void reshape(int w, int h) {
+    float abertura = 90.0;
+    float znear = 1;
+    float zfar = TERRAIN_SIZE;
+    float aspect = (float) w / (h > 0 ? h : 1);
+
+    glViewport(0, 0, w, h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(abertura, aspect, znear, zfar);
+    glMatrixMode(GL_MODELVIEW);
 }
 
 void display(void) {
@@ -188,6 +195,12 @@ void keyboard(unsigned char key, int x, int y)
     }
 }
 
+// Guarda onde o arraste começou, para a câmera não saltar no primeiro movimento
+void mouse(int button, int state, int x, int y) {
+    lastx = x;
+    lasty = y;
+}
+
 void MotionFunc(int x, int y) {
     float dx = x - lastx;
     float dy = y - lasty;
@@ -211,6 +224,8 @@ int main(int argc, char **argv) {
     init();
 
     glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+    glutMouseFunc(mouse);
     glutMotionFunc(MotionFunc);
     glutIdleFunc(display);
     glutKeyboardFunc(keyboard);

@@ -1,6 +1,7 @@
 #ifndef CYLINDER_H_INCLUDED
 #define CYLINDER_H_INCLUDED
 
+#include <GL/glut.h>
 #include "Vector3.h"
 #include "Object3d.h"
 
