@@ -25,8 +25,8 @@ public:
 
     void lookAt() {
         Vector3 center = position + dir;
-        gluLookAt(position.x, position.y, position.z,  // De onde a c‚mera est· posicionada
-              center.x,center.y, center.z,             // Para onde a c‚mera est· olhando
+        gluLookAt(position.x, position.y, position.z,  // De onde a c√¢mera est√° posicionada
+              center.x,center.y, center.z,             // Para onde a c√¢mera est√° olhando
               up.x, up.y, up.z);                       // Vetor Up
     }
 

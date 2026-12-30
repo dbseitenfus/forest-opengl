@@ -30,3 +30,15 @@
 *.exe
 *.out
 *.app
+
+# Build
+build/
+bin/
+obj/
+__bin/
+__obj/
+
+# Code::Blocks
+*.depend
+*.layout
+*.cbTemp

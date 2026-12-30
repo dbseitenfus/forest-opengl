@@ -138,7 +138,7 @@ public:
             Vector3 normal = normals[i]*0.2;
             glBegin(GL_LINES);
                glColor3f(1,0,0);
-                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do tri‚ngulo (vetor1 + vetor2 + vetor3)/3
+                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do tri√¢ngulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
                 glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
             glEnd();

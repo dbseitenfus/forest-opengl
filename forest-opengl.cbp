@@ -2,12 +2,12 @@
 <CodeBlocks_project_file>
 	<FileVersion major="1" minor="6" />
 	<Project>
-		<Option title="Spot" />
+		<Option title="forest-opengl" />
 		<Option pch_mode="2" />
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="Debug">
-				<Option output="../__bin/Debug/spot" prefix_auto="1" extension_auto="1" />
+				<Option output="../__bin/Debug/forest-opengl" prefix_auto="1" extension_auto="1" />
 				<Option working_dir="../" />
 				<Option object_output="../__obj/Debug/" />
 				<Option type="1" />
@@ -17,7 +17,7 @@
 				</Compiler>
 			</Target>
 			<Target title="Release">
-				<Option output="../__bin/Release/spot" prefix_auto="1" extension_auto="1" />
+				<Option output="../__bin/Release/forest-opengl" prefix_auto="1" extension_auto="1" />
 				<Option working_dir="../" />
 				<Option object_output="../__obj/Release/" />
 				<Option type="1" />
@@ -47,7 +47,7 @@
 		<Unit filename="src/Icosahedron.h" />
 		<Unit filename="src/Object3d.h" />
 		<Unit filename="src/ObjectsManager.h" />
-		<Unit filename="src/Terreain.h" />
+		<Unit filename="src/Terrain.h" />
 		<Unit filename="src/Tetrahedron.h" />
 		<Unit filename="src/Tree.h" />
 		<Unit filename="src/Vector3.h" />

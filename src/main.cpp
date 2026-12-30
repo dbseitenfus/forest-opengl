@@ -1,14 +1,14 @@
 /**
 
-InstruÁıes:
-    - Controle a c‚mera pelo mouse
+Instru√ß√µes:
+    - Controle a c√¢mera pelo mouse
     - Pressione 'n' para exibir as normais
     - Pressione 'p' para exibir em wireframe
-    - Pressione 'espaÁo' para mover/parar a c‚mera
+    - Pressione 'espa√ßo' para mover/parar a c√¢mera
 
 Extras:
     - Exibir normais
-    - IluminaÁ„o rotacionando, simulando um sol
+    - Ilumina√ß√£o rotacionando, simulando um sol
     - LOD
     - Icosaedro
 */
@@ -21,7 +21,7 @@ Extras:
 #include <vector>
 
 #include "Tree.h"
-#include "Terreain.h"
+#include "Terrain.h"
 #include "Camera.h"
 #include "ObjectsManager.h"
 #include "Frames.h"
@@ -46,14 +46,14 @@ GLfloat light_0_direction[] = {0, -1, 0};  // Para a origem
 GLfloat light_0_diffuse[] = {1, 1, 1, 1};
 GLfloat light_0_specular[] = {1, 1, 1, 1};
 GLfloat light_0_ambient[] = {0.1, 0.1, 0.1, 1};
-GLint light_0_cutoff = 180; // ¬ngulo de abertura. Max È 180.
+GLint light_0_cutoff = 180; // √Çngulo de abertura. Max √© 180.
 
 float lastx = 0, lasty=0;
 
 int render_mode = GL_FILL;
 
-float radius = 150.0; // Radio da rotaÁ„o da luz
-float rotation_angle = 0; // ¬ngulo de rotaÁ„o da luz
+float radius = 150.0; // Radio da rota√ß√£o da luz
+float rotation_angle = 0; // √Çngulo de rota√ß√£o da luz
 
 void renderLightSource() {
     glPushMatrix();
@@ -67,16 +67,16 @@ void updateLightPosition() {
     light_0_position[1] = radius * sin(rotation_angle);
     light_0_position[2] = radius * cos(rotation_angle);
 
-    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posiÁ„o da luz
+    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posi√ß√£o da luz
 
-    // Incrementa o ‚ngulo de rotaÁ„o
+    // Incrementa o √¢ngulo de rota√ß√£o
     rotation_angle += 0.001;
     if(rotation_angle > 2 * PI) {
         rotation_angle -= 2 * PI;
     }
 }
 
-void creatreTrees() {
+void createTrees() {
     for(int i=0; i<NUMBER_TREES; i++) {
         int max = TERRAIN_SIZE/2;
         int min = -max;
@@ -93,7 +93,7 @@ void init() {
     fpsController = new Frames();
     objectsManager = new ObjectsManager();
     terrain = new Terrain();
-    creatreTrees();
+    createTrees();
     camera = new Camera({0,20,0}, {1,0,0});
     float abertura = 90.0;
     float znear = 1;
@@ -108,11 +108,11 @@ void init() {
 
     glClearColor(0, 0, 0, 1);
 
-    // Mudar o modo de renderizaÁ„o para preenchimento
+    // Mudar o modo de renderiza√ß√£o para preenchimento
     glPolygonMode(GL_FRONT_AND_BACK, render_mode);
     glEnable(GL_DEPTH_TEST);
 
-    // Habilitar iluminaÁ„o
+    // Habilitar ilumina√ß√£o
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
     //glEnable(GL_NORMALIZE);
@@ -159,7 +159,7 @@ void display(void) {
     glutSwapBuffers();
 }
 
-// Faz a leitura da entrada do usu·rio
+// Faz a leitura da entrada do usu√°rio
 void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);

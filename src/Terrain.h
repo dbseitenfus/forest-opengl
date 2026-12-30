@@ -1,5 +1,5 @@
-#ifndef TERREAIN_H_INCLUDED
-#define TERREAIN_H_INCLUDED
+#ifndef TERRAIN_H_INCLUDED
+#define TERRAIN_H_INCLUDED
 
 #define TERRAIN_SIZE 200
 
@@ -72,4 +72,4 @@ public:
 
 };
 
-#endif // TERREAIN_H_INCLUDED
+#endif // TERRAIN_H_INCLUDED
