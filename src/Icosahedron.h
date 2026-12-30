@@ -1,6 +1,7 @@
 #ifndef ICOSAHEDRON_H_INCLUDED
 #define ICOSAHEDRON_H_INCLUDED
 
+#include <GL/glut.h>
 #include "Object3d.h"
 #include <vector>
 #include <cmath>
@@ -53,7 +54,7 @@ public:
 
     void calculateAllNormals() {
         normals.resize(faces.size());
-        for (int i = 0; i < faces.size(); ++i) {
+        for (size_t i = 0; i < faces.size(); ++i) {
             Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]);
             normals[i] = normal;
         }
@@ -114,7 +115,7 @@ public:
 
         // Render faces
         glBegin(GL_TRIANGLES);
-        for (int i = 0; i < faces.size(); ++i) {
+        for (size_t i = 0; i < faces.size(); ++i) {
             Vector3 normal = normals[i];
             glNormal3f(normal.x, normal.y, normal.z);
 
@@ -134,11 +135,11 @@ public:
     }
 
     void renderNormalVectors() {
-        for(int i=0; i<faces.size(); i++) {
+        for (size_t i = 0; i < faces.size(); i++) {
             Vector3 normal = normals[i]*0.2;
             glBegin(GL_LINES);
                glColor3f(1,0,0);
-                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
+                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triÃ¢ngulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
                 glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
             glEnd();

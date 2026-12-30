@@ -1,6 +1,8 @@
 #ifndef CAMERA_H_INCLUDED
 #define CAMERA_H_INCLUDED
 
+#include <GL/glut.h>
+#include <algorithm>
 #include "Vector3.h"
 #include "Frames.h"
 
@@ -25,8 +27,8 @@ public:
 
     void lookAt() {
         Vector3 center = position + dir;
-        gluLookAt(position.x, position.y, position.z,  // De onde a c�mera est� posicionada
-              center.x,center.y, center.z,             // Para onde a c�mera est� olhando
+        gluLookAt(position.x, position.y, position.z,  // De onde a câmera está posicionada
+              center.x,center.y, center.z,             // Para onde a câmera está olhando
               up.x, up.y, up.z);                       // Vetor Up
     }
 
@@ -53,7 +55,10 @@ public:
     }
 
     void updatePitch(float _pitch){
+        // Limita a inclinação para a câmera não virar de cabeça para baixo
+        const float limit = convertGrausToRad(89);
         pitch += convertGrausToRad(_pitch) * sensibility;
+        pitch = std::max(-limit, std::min(limit, pitch));
     }
 
     void stopOrMove() {

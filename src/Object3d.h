@@ -14,11 +14,17 @@ public:
     LodLevel lodLevel;
     bool renderNormals = false;
 
+    virtual ~Object3d() {}
+
     virtual void render() {
     }
     virtual void reshape() {
     }
     void setLod(LodLevel _lodLevel) {
+        // Só reconstrói a geometria quando o nível de detalhe muda
+        if(lodLevel == _lodLevel) {
+            return;
+        }
         lodLevel = _lodLevel;
         reshape();
     }

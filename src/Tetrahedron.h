@@ -1,6 +1,7 @@
 #ifndef TETRAHEDRON_H_INCLUDED
 #define TETRAHEDRON_H_INCLUDED
 
+#include <GL/glut.h>
 #include "Vector3.h"
 #include "Object3d.h"
 #include <math.h>
@@ -57,25 +58,20 @@ public:
     }
 
     int getLevelOfRecursion() {
-        if(lodLevel == LOW) {
-            return 0;
-        }
-
-        if(lodLevel == MEDIUM) {
-            return 2;
-        }
-
-        if(lodLevel == HIGH) {
-            return 4;
+        switch (lodLevel) {
+            case LOW:    return 0;
+            case MEDIUM: return 2;
+            case HIGH:   return 4;
+            default:     return 0;
         }
     }
 
     void calculateAllNormals() {
         normais.clear();
-        int bottom_face_index = pow(4, getLevelOfRecursion()); // para inverter as normais dos vértices de baixo
-         for(int i=0; i<faces.size(); i++) {
-            Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os três vértices utilizados para criar o triângulo para a função que cria o vetor normal
-            if(i < bottom_face_index) {
+        int bottom_face_index = pow(4, getLevelOfRecursion()); // para inverter as normais dos vÃ©rtices de baixo
+         for (size_t i = 0; i < faces.size(); i++) {
+            Vector3 normal = calculateNormal(vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][2]]); //Passo os trÃªs vÃ©rtices utilizados para criar o triÃ¢ngulo para a funÃ§Ã£o que cria o vetor normal
+            if((int) i < bottom_face_index) {
                 normal = normal * -1;
             }
             normais.push_back(normal);
@@ -99,7 +95,7 @@ public:
         std::vector<vector<int>> newEdges;
         std::vector<Vector3> newVertices = vertices;
 
-        for (int i = 0; i < faces.size(); i++) {
+        for (size_t i = 0; i < faces.size(); i++) {
             Vector3 v1 = vertices[faces[i][0]];
             Vector3 v2 = vertices[faces[i][1]];
             Vector3 v3 = vertices[faces[i][2]];
@@ -134,11 +130,11 @@ public:
     }
 
     void renderNormalVectors() {
-        for(int i=0; i<faces.size(); i++) {
+        for (size_t i = 0; i < faces.size(); i++) {
             Vector3 normal = normais[i]*0.2;
             glBegin(GL_LINES);
                glColor3f(1,0,0);
-                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triângulo (vetor1 + vetor2 + vetor3)/3
+                Vector3 midpoint = (vertices[faces[i][0]] + vertices[faces[i][1]] + vertices[faces[i][2]]) / 3.0; //Calcula baricentro do triÃ¢ngulo (vetor1 + vetor2 + vetor3)/3
                 glVertex3f(midpoint.x, midpoint.y, midpoint.z);
                 glVertex3f(midpoint.x + normal.x, midpoint.y + normal.y, midpoint.z + normal.z);
             glEnd();
@@ -150,11 +146,11 @@ public:
         glTranslatef(position.x, position.y, position.z);
         glBegin(GL_TRIANGLES);
 
-        for(int i=0; i<faces.size(); i++) {
+        for (size_t i = 0; i < faces.size(); i++) {
          Vector3 normal = normais[i];
             glNormal3f(normal.x, normal.y, normal.z);
             for(int j=0; j<3; j++) {
-                Vector3 vertex = vertices[faces[i][j]]; //Obtém o vértice com base na matriz de arestas
+                Vector3 vertex = vertices[faces[i][j]]; //ObtÃ©m o vÃ©rtice com base na matriz de arestas
                 glVertex3f(vertex.x, vertex.y, vertex.z);
             }
         }

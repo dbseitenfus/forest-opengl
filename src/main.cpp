@@ -1,14 +1,15 @@
 /**
 
-InstruÁıes:
-    - Controle a c‚mera pelo mouse
+Instru√ß√µes:
+    - Clique e arraste o mouse para controlar a c√¢mera
     - Pressione 'n' para exibir as normais
     - Pressione 'p' para exibir em wireframe
-    - Pressione 'espaÁo' para mover/parar a c‚mera
+    - Pressione 'espa√ßo' para mover/parar a c√¢mera
+    - Pressione 'esc' para sair
 
 Extras:
     - Exibir normais
-    - IluminaÁ„o rotacionando, simulando um sol
+    - Ilumina√ß√£o rotacionando, simulando um sol
     - LOD
     - Icosaedro
 */
@@ -21,7 +22,7 @@ Extras:
 #include <vector>
 
 #include "Tree.h"
-#include "Terreain.h"
+#include "Terrain.h"
 #include "Camera.h"
 #include "ObjectsManager.h"
 #include "Frames.h"
@@ -46,14 +47,15 @@ GLfloat light_0_direction[] = {0, -1, 0};  // Para a origem
 GLfloat light_0_diffuse[] = {1, 1, 1, 1};
 GLfloat light_0_specular[] = {1, 1, 1, 1};
 GLfloat light_0_ambient[] = {0.1, 0.1, 0.1, 1};
-GLint light_0_cutoff = 180; // ¬ngulo de abertura. Max È 180.
+GLint light_0_cutoff = 180; // √Çngulo de abertura. Max √© 180.
 
 float lastx = 0, lasty=0;
 
 int render_mode = GL_FILL;
 
-float radius = 150.0; // Radio da rotaÁ„o da luz
-float rotation_angle = 0; // ¬ngulo de rotaÁ„o da luz
+float radius = 150.0; // Radio da rota√ß√£o da luz
+float rotation_angle = 0; // √Çngulo de rota√ß√£o da luz
+float rotation_speed = 0.06; // Velocidade de rota√ß√£o da luz (rad/s)
 
 void renderLightSource() {
     glPushMatrix();
@@ -67,22 +69,22 @@ void updateLightPosition() {
     light_0_position[1] = radius * sin(rotation_angle);
     light_0_position[2] = radius * cos(rotation_angle);
 
-    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posiÁ„o da luz
+    glLightfv(GL_LIGHT0, GL_POSITION, light_0_position); // Atualiza a posi√ß√£o da luz
 
-    // Incrementa o ‚ngulo de rotaÁ„o
-    rotation_angle += 0.001;
+    // Incrementa o √¢ngulo de rota√ß√£o
+    rotation_angle += rotation_speed / Frames::fps;
     if(rotation_angle > 2 * PI) {
         rotation_angle -= 2 * PI;
     }
 }
 
-void creatreTrees() {
+void createTrees() {
     for(int i=0; i<NUMBER_TREES; i++) {
         int max = TERRAIN_SIZE/2;
         int min = -max;
         float x = rand()%(max-min+1)+min;
         float z = rand()%(max-min+1)+min;
-        float y = 0;
+        float y = terrain->getHeight(x, z);
         float size = rand()%(12-8+1)+8;
         int toptree = rand()%3;
         objectsManager->addObject(new Tree({x,y,z}, size, toptree));
@@ -93,29 +95,20 @@ void init() {
     fpsController = new Frames();
     objectsManager = new ObjectsManager();
     terrain = new Terrain();
-    creatreTrees();
+    createTrees();
     camera = new Camera({0,20,0}, {1,0,0});
-    float abertura = 90.0;
-    float znear = 1;
-    float zfar = TERRAIN_SIZE;
-    float aspect = 1;
-
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluPerspective(abertura, aspect, znear, zfar);
-    glMatrixMode(GL_MODELVIEW);
     glShadeModel(GL_SMOOTH);
 
     glClearColor(0, 0, 0, 1);
 
-    // Mudar o modo de renderizaÁ„o para preenchimento
+    // Mudar o modo de renderiza√ß√£o para preenchimento
     glPolygonMode(GL_FRONT_AND_BACK, render_mode);
     glEnable(GL_DEPTH_TEST);
 
-    // Habilitar iluminaÁ„o
+    // Habilitar ilumina√ß√£o
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
-    //glEnable(GL_NORMALIZE);
+    glEnable(GL_NORMALIZE); // As copas usam glScalef, que altera o tamanho das normais
 
     // Definir propriedades da luz
     glLightfv(GL_LIGHT0, GL_POSITION, light_0_position);
@@ -139,6 +132,20 @@ void init() {
     glMaterialfv(GL_FRONT, GL_SHININESS, mat_shininess);
 }
 
+// Ajusta a proje√ß√£o ao tamanho da janela
+void reshape(int w, int h) {
+    float abertura = 90.0;
+    float znear = 1;
+    float zfar = TERRAIN_SIZE;
+    float aspect = (float) w / (h > 0 ? h : 1);
+
+    glViewport(0, 0, w, h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(abertura, aspect, znear, zfar);
+    glMatrixMode(GL_MODELVIEW);
+}
+
 void display(void) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -159,7 +166,7 @@ void display(void) {
     glutSwapBuffers();
 }
 
-// Faz a leitura da entrada do usu·rio
+// Faz a leitura da entrada do usu√°rio
 void keyboard(unsigned char key, int x, int y)
 {
     key = tolower(key);
@@ -188,6 +195,12 @@ void keyboard(unsigned char key, int x, int y)
     }
 }
 
+// Guarda onde o arraste come√ßou, para a c√¢mera n√£o saltar no primeiro movimento
+void mouse(int button, int state, int x, int y) {
+    lastx = x;
+    lasty = y;
+}
+
 void MotionFunc(int x, int y) {
     float dx = x - lastx;
     float dy = y - lasty;
@@ -211,6 +224,8 @@ int main(int argc, char **argv) {
     init();
 
     glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+    glutMouseFunc(mouse);
     glutMotionFunc(MotionFunc);
     glutIdleFunc(display);
     glutKeyboardFunc(keyboard);

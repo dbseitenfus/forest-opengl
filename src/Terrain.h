@@ -1,5 +1,9 @@
-#ifndef TERREAIN_H_INCLUDED
-#define TERREAIN_H_INCLUDED
+#ifndef TERRAIN_H_INCLUDED
+#define TERRAIN_H_INCLUDED
+
+#include <GL/glut.h>
+#include <algorithm>
+#include <math.h>
 
 #define TERRAIN_SIZE 200
 
@@ -14,7 +18,6 @@ public:
         for (int x = 0; x < TERRAIN_SIZE; x++){
             for (int z = 0; z < TERRAIN_SIZE; z++){
                 heightmap[x][z] = 3 * sin(x * 0.1) * cos(z * 0.1);
-                //heightmap[x][z] = 0;
             }
         }
 
@@ -22,12 +25,14 @@ public:
     }
 
     void calculateNormals() {
-        for (int x = 1; x < TERRAIN_SIZE - 1; x++) {
-            for (int z = 1; z < TERRAIN_SIZE - 1; z++) {
-                float left = heightmap[x - 1][z];
-                float right = heightmap[x + 1][z];
-                float down = heightmap[x][z - 1];
-                float up = heightmap[x][z + 1];
+        const int last = TERRAIN_SIZE - 1;
+        for (int x = 0; x < TERRAIN_SIZE; x++) {
+            for (int z = 0; z < TERRAIN_SIZE; z++) {
+                // Nas bordas, usa o próprio vértice no lugar do vizinho que falta
+                float left = heightmap[std::max(x - 1, 0)][z];
+                float right = heightmap[std::min(x + 1, last)][z];
+                float down = heightmap[x][std::max(z - 1, 0)];
+                float up = heightmap[x][std::min(z + 1, last)];
 
                 normals[x][z][0] = left - right;
                 normals[x][z][1] = 2.0f;
@@ -46,13 +51,21 @@ public:
         }
     }
 
+    // Altura do terreno em coordenadas do mundo (terreno centralizado na origem)
+    float getHeight(float worldX, float worldZ) {
+        const int last = TERRAIN_SIZE - 1;
+        int x = std::max(0, std::min(last, (int) roundf(worldX) + TERRAIN_SIZE / 2));
+        int z = std::max(0, std::min(last, (int) roundf(worldZ) + TERRAIN_SIZE / 2));
+        return heightmap[x][z];
+    }
+
     void render() {
         glPushMatrix();
         glColor3f(0.196, 0.8, 0.196);
         glTranslatef(-TERRAIN_SIZE / 2, 0, -TERRAIN_SIZE / 2); //centraliza com base na origem
+        glBegin(GL_QUADS);
         for (int x = 0; x < TERRAIN_SIZE - 1; x++) {
             for (int z = 0; z < TERRAIN_SIZE - 1; z++) {
-                glBegin(GL_QUADS);
                 glNormal3fv(normals[x][z]);
                 glVertex3f(x, heightmap[x][z], z);
 
@@ -64,12 +77,12 @@ public:
 
                 glNormal3fv(normals[x + 1][z]);
                 glVertex3f(x + 1, heightmap[x + 1][z], z);
-                glEnd();
             }
         }
+        glEnd();
         glPopMatrix();
     }
 
 };
 
-#endif // TERREAIN_H_INCLUDED
+#endif // TERRAIN_H_INCLUDED
